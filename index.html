@@ -147,15 +147,12 @@
           </button>
         </form>
 
-        <!-- Curated Preset Seeds -->
+        <!-- Gentle Starter Seeds (deeper trajectories left to discover) -->
         <div class="flex items-center gap-1.5 overflow-x-auto py-0.5 text-xs">
-          <span class="text-[var(--muted-foreground)] whitespace-nowrap mr-0.5">旧笺：</span>
+          <span class="text-[var(--muted-foreground)] whitespace-nowrap mr-0.5">初笺：</span>
           <button type="button" data-seed="6" class="preset-btn px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] mono-num transition-colors">6</button>
+          <button type="button" data-seed="11" class="preset-btn px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] mono-num transition-colors">11</button>
           <button type="button" data-seed="19" class="preset-btn px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] mono-num transition-colors">19</button>
-          <button type="button" data-seed="27" class="preset-btn px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] mono-num transition-colors">27</button>
-          <button type="button" data-seed="97" class="preset-btn px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] mono-num transition-colors">97</button>
-          <button type="button" data-seed="209" class="preset-btn px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] mono-num transition-colors">209</button>
-          <button type="button" data-seed="871" class="preset-btn px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] mono-num transition-colors">871</button>
         </div>
       </div>
 
@@ -357,7 +354,7 @@
       <!-- Tab 2: 256 Modulo Vocab Collection -->
       <div id="panel-vocab" class="hidden p-4 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
-          <span>万数折返入二百五十六韵：偶沉为夜、奇跃为火，四二一终归诗眼；于主卷拾韵渐满可陆续启封新韵谱。</span>
+          <span>万数折返入二百五十六韵：偶沉为夜、奇跃为火，四二一终归诗眼；于主卷踏遍近夜星图、掷笺渐满后，可陆续启封新韵谱。</span>
           <span id="vocab-stat" class="mono-num text-[var(--foreground)]"></span>
         </div>
         <div id="vocab-grid" class="atlas-grid"></div>
@@ -439,11 +436,11 @@
     const VOCAB_COSMOS = ["虚空", "尘", "归", "燃", "星", "跃", "月", "梦", "沉", "新星", "星尘", "却", "流", "灼", "轻", "升", "落", "醒", "舟", "耀斑", "在", "但", "云", "炽", "，", "涌", "暗流", "狂", "散", "引力", "慢", "仍", "星轨", "烈", "帆", "翻", "与", "痴", "雾", "迸发", "潮汐", "偏", "泊", "焰", "静", "卷", "钟", "恋", "向", "日冕", "霜", "竟", "银盘", "火", "停", "破", "深", "念", "灯", "流星", "如", "忽", "雪", "光", "静海", "裂", "陨石", "寻", "悬", "焚毁", "远", "骤", "……", "亮", "镜", "碎", "的", "追", "冰", "撞击", "真空", "犹", "浮", "耀", "凉", "撞", "塔", "逃", "了", "奇点", "沙", "直", "极光", "闪", "坠", "飞", "素", "唤", "门", "星暴", "里", "总", "石", "烁", "寒星", "奔", "隐", "吟", "柔", "逃逸", "桥", "终", "下", "灿", "海", "腾", "光年", "唱", "眠", "骤亮", "，", "曾", "淡", "煌", "信", "起", "中", "笑", "深空", "裂变", "潮", "正", "冰环", "照", "歇", "扬", "缓", "泣", "碑", "呼啸", "似", "要", "汐", "明", "穹顶", "荡", "垂", "泪", "微", "恒星", "将", "莫", "风", "红", "余晖", "旋", "漫", "吻", "细", "星河", "而", "别", "夜", "赤", "微尘", "转", "浸", "拥", "——", "破晓", "悄", "何", "影", "金", "月海", "穿", "融", "触", "旧", "极昼", "环", "谁", "薄霜", "绯", "褪", "越", "残", "悸", "盘", "双星", "缓转", "独", "忘", "热", "半", "撕", "谷", "眩", "沉睡", "星火", "听", "唯", "空", "沸", "岸", "裂开", "长夜", "迷", "望", "长风", "无", "满", "弧", "烫", "微光", "迸", "，", "乱", "绕", "潮涌", "穹", "还", "倒影", "烧", "凝", "射", "银", "疼", "回声", "心跳", "降", "再", "蓝", "昼", "尽头", "鸣", "藏", "望见", "灰", "千年", "\n", "曦", "暗", "震", "白", "敢", "清", "霞", "寒", "轰", "冷", "愿", "寂", "燃尽", "幽", "亮起"];
 
     const DICTIONARIES = [
-      { id: "eternal_night", name: "永远的夜 · Daughter", shortName: "永远的夜", unlockSlots: 0, attractor: ["我", "爱", "你"], tokens: DEFAULT_VOCAB },
-      { id: "songci", name: "宋词烟雨", shortName: "宋词烟雨", unlockSlots: 20, attractor: ["君", "莫", "忘"], tokens: VOCAB_SONGCI },
-      { id: "cyber", name: "赛博夜航", shortName: "赛博夜航", unlockSlots: 60, attractor: ["我", "在", "听"], tokens: VOCAB_CYBER },
-      { id: "cosmos", name: "星际潮汐", shortName: "星际潮汐", unlockSlots: 120, attractor: ["星", "归", "尘"], tokens: VOCAB_COSMOS },
-      { id: "random", name: "随机诗典 · 奇偶洗牌", shortName: "随机诗典", unlockSlots: 160, attractor: ["梦", "归", "夜"], tokens: null },
+      { id: "eternal_night", name: "永远的夜 · Daughter", shortName: "永远的夜", unlockNear: 0, unlockSeeds: 0, attractor: ["我", "爱", "你"], tokens: DEFAULT_VOCAB },
+      { id: "songci", name: "宋词烟雨", shortName: "宋词烟雨", unlockNear: 60, unlockSeeds: 6, attractor: ["君", "莫", "忘"], tokens: VOCAB_SONGCI },
+      { id: "cyber", name: "赛博夜航", shortName: "赛博夜航", unlockNear: 100, unlockSeeds: 12, attractor: ["我", "在", "听"], tokens: VOCAB_CYBER },
+      { id: "cosmos", name: "星际潮汐", shortName: "星际潮汐", unlockNear: 140, unlockSeeds: 22, attractor: ["星", "归", "尘"], tokens: VOCAB_COSMOS },
+      { id: "random", name: "乱笺无序 · 奇偶洗牌", shortName: "乱笺无序", unlockNear: 180, unlockSeeds: 35, attractor: ["梦", "归", "夜"], tokens: null },
     ];
     const PUNCT_SLOTS = new Set([24, 72, 120, 168, 216, 240]);
     const PUNCT_TOKENS = new Set(["，", "。", "；", "……", "——", "、"]);
@@ -557,9 +554,9 @@
       {
         id: "hundred_stars",
         title: "满卷星河",
-        clue: "在数字轨迹图鉴中累计点亮 100 个不同的数字",
-        desc: "星图渐明，你已经记下了百颗数字坠落的轨迹。",
-        check: (ctx) => ctx.discoveredNumbers.size >= 100,
+        clue: "在近夜星阵（1–256）中累计显影 100 颗不同的星辰",
+        desc: "星图渐明，你已记下百颗近夜数字坠落的轨迹。",
+        check: (ctx) => Array.from(ctx.discoveredNumbers).filter((v) => v >= 1 && v <= 256).length >= 100,
       },
       {
         id: "rewrite_fate",
@@ -572,7 +569,7 @@
 
     // Persistent State
     const state = {
-      seed: 27,
+      seed: 6,
       loops: 2,
       lineBreak: "peak",
       speedMs: 55,
@@ -593,7 +590,9 @@
       // Persistent discovery state
       discoveredNumbers: new Set(),
       discoveredSlots: new Map(), // slot -> hit count
-      mainSlots: new Set(), // slots unlocked in main dictionary (gates alt & random dicts)
+      mainSlots: new Set(),
+      mainNearStars: new Set(), // exact 1..256 numbers discovered while in main scroll
+      mainSeeds: new Set(), // distinct seeds cast while in main scroll
       unlockedDicts: new Set(["eternal_night"]),
       exploredSeeds: new Set(),
       discoveredEdges: new Map(), // child -> parent (x -> next(x))
@@ -617,7 +616,10 @@
     }
 
     function isDictUnlocked(dictMeta) {
-      return state.mainSlots.size >= dictMeta.unlockSlots;
+      return (
+        state.mainNearStars.size >= dictMeta.unlockNear &&
+        state.mainSeeds.size >= dictMeta.unlockSeeds
+      );
     }
 
     function syncEffectiveAttractor() {
@@ -628,7 +630,8 @@
 
     function renderDictSelector() {
       const sel = document.getElementById("dict-select");
-      const mainCount = state.mainSlots.size;
+      const nearCnt = state.mainNearStars.size;
+      const seedCnt = state.mainSeeds.size;
       sel.innerHTML = "";
       for (const d of DICTIONARIES) {
         const unlocked = isDictUnlocked(d);
@@ -639,7 +642,8 @@
           opt.textContent =
             d.id === "random" ? `韵谱：乱笺 #${state.randomDictSeed}` : `韵谱：${d.shortName}`;
         } else {
-          opt.textContent = `🔒 ${d.shortName}（主卷 ${mainCount}/${d.unlockSlots} 韵启封）`;
+          opt.textContent =
+            `🔒 ${d.shortName}（主卷近夜 ${nearCnt}/${d.unlockNear} · ${seedCnt}/${d.unlockSeeds} 笺）`;
         }
         if (d.id === state.dictId) opt.selected = true;
         sel.appendChild(opt);
@@ -671,14 +675,22 @@
         } else if (state.discoveredSlots.size > 0) {
           state.mainSlots = new Set(state.discoveredSlots.keys());
         }
-        if (Array.isArray(data.unlockedDicts)) {
-          state.unlockedDicts = new Set(data.unlockedDicts);
-        }
-        for (const d of DICTIONARIES) {
-          if (isDictUnlocked(d)) state.unlockedDicts.add(d.id);
-        }
         if (Array.isArray(data.exploredSeeds)) {
           state.exploredSeeds = new Set(data.exploredSeeds);
+        }
+        if (Array.isArray(data.mainNearStars)) {
+          state.mainNearStars = new Set(data.mainNearStars);
+        } else if (state.discoveredNumbers.size > 0) {
+          state.mainNearStars = new Set(Array.from(state.discoveredNumbers).filter((v) => v >= 1 && v <= 256));
+        }
+        if (Array.isArray(data.mainSeeds)) {
+          state.mainSeeds = new Set(data.mainSeeds);
+        } else if (state.exploredSeeds.size > 0) {
+          state.mainSeeds = new Set(state.exploredSeeds);
+        }
+        state.unlockedDicts = new Set(["eternal_night"]);
+        for (const d of DICTIONARIES) {
+          if (isDictUnlocked(d)) state.unlockedDicts.add(d.id);
         }
         if (Array.isArray(data.discoveredEdges)) {
           state.discoveredEdges = new Map(data.discoveredEdges);
@@ -693,6 +705,8 @@
         if (typeof data.randomDictSeed === "number") state.randomDictSeed = data.randomDictSeed;
         if (typeof data.dictId === "string" && DICTIONARIES.some((d) => d.id === data.dictId && isDictUnlocked(d))) {
           state.dictId = data.dictId;
+        } else {
+          state.dictId = "eternal_night";
         }
         if (Array.isArray(data.customAttractor) && data.customAttractor.length === 3) {
           state.customAttractor = data.customAttractor;
@@ -709,6 +723,8 @@
           discoveredNumbers: Array.from(state.discoveredNumbers),
           discoveredSlots: Array.from(state.discoveredSlots.entries()),
           mainSlots: Array.from(state.mainSlots),
+          mainNearStars: Array.from(state.mainNearStars),
+          mainSeeds: Array.from(state.mainSeeds),
           unlockedDicts: Array.from(state.unlockedDicts),
           exploredSeeds: Array.from(state.exploredSeeds),
           discoveredEdges: Array.from(state.discoveredEdges.entries()).slice(-1800),
@@ -940,12 +956,14 @@
 
       state.exploredSeeds.add(n);
       const inMainScroll = state.dictId === "eternal_night";
+      if (inMainScroll) state.mainSeeds.add(n);
       for (let i = 0; i < baseSeq.length; i++) {
         const val = baseSeq[i];
         if (!state.discoveredNumbers.has(val)) {
           state.discoveredNumbers.add(val);
           newNumbers.add(val);
         }
+        if (inMainScroll && val >= 1 && val <= 256) state.mainNearStars.add(val);
         const slot = val % 256;
         if (!state.discoveredSlots.has(slot)) {
           newSlots.add(slot);
@@ -963,6 +981,7 @@
           state.discoveredNumbers.add(a);
           newNumbers.add(a);
         }
+        if (inMainScroll) state.mainNearStars.add(a);
         if (!state.discoveredSlots.has(a)) newSlots.add(a);
         state.discoveredSlots.set(a, (state.discoveredSlots.get(a) || 0) + 1);
         if (inMainScroll) state.mainSlots.add(a);
@@ -1019,7 +1038,7 @@
       for (const d of newlyUnlockedDicts) {
         showToast(
           `启封新韵谱 ·《${d.shortName}》`,
-          `主卷已拾满 ${d.unlockSlots} 韵，现可于右上韵谱栏换卷译诗。`
+          `主卷近夜已明 ${d.unlockNear} 星、共掷 ${d.unlockSeeds} 笺，现可于右上韵谱栏换卷译诗。`
         );
       }
       for (const m of newlyUnlocked) {
@@ -1752,6 +1771,8 @@
         state.discoveredNumbers.clear();
         state.discoveredSlots.clear();
         state.mainSlots.clear();
+        state.mainNearStars.clear();
+        state.mainSeeds.clear();
         state.unlockedDicts = new Set(["eternal_night"]);
         state.exploredSeeds.clear();
         state.discoveredEdges.clear();
