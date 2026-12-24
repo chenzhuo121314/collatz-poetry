@@ -74,26 +74,42 @@
           <h1 class="poem-serif text-2xl sm:text-3xl font-semibold tracking-wider text-[var(--foreground)]">
             角谷诗笺
           </h1>
-          <span class="text-xs tracking-widest uppercase text-[var(--muted-foreground)]">
-            Collatz-to-Poetry · 永远的夜
+          <span id="header-subtitle" class="text-xs tracking-widest text-[var(--muted-foreground)]">
+            万数归潮 · 永远的夜
           </span>
         </div>
-        <div class="flex items-center gap-3 text-xs text-[var(--muted-foreground)]">
-          <span id="header-progress" class="mono-num">已点亮 0 数 · 0/10 诗境</span>
+        <div class="flex flex-wrap items-center gap-2 sm:gap-2.5 text-xs text-[var(--muted-foreground)]">
+          <span id="header-progress" class="mono-num">已见 0 尘 · 0/10 诗境</span>
+          <label class="inline-flex items-center gap-1.5">
+            <span class="sr-only">选择译诗韵谱</span>
+            <select
+              id="dict-select"
+              class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)] max-w-[196px]"
+              title="于主卷拾韵渐满，可陆续启封新韵谱与乱笺"
+            ></select>
+          </label>
+          <button
+            id="btn-reshuffle"
+            type="button"
+            class="hidden px-2 py-1 rounded border border-[var(--primary)] text-xs text-[var(--primary)] bg-[var(--card)] hover:bg-[var(--accent)] transition-colors"
+            title="守奇偶之律，重洗一副无序乱笺"
+          >
+            再洗乱笺
+          </button>
           <button
             id="btn-sound"
             type="button"
             class="px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] text-xs text-[var(--foreground)] transition-colors"
-            title="开启或关闭五声音阶吟诵音效"
+            title="启闭五声古琴伴吟"
           >
-            琴音：关
+            抚琴：静
           </button>
           <button
             id="btn-settings-toggle"
             type="button"
             class="px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] text-xs text-[var(--foreground)] transition-colors"
           >
-            调校
+            调律
           </button>
         </div>
       </div>
@@ -101,7 +117,7 @@
       <!-- Primary Seed Casting Row -->
       <div class="flex flex-wrap items-center gap-2.5">
         <form id="seed-form" class="flex items-center gap-2 flex-1 min-w-[230px] max-w-md">
-          <label for="seed-input" class="sr-only">输入起点数字 Seed</label>
+          <label for="seed-input" class="sr-only">择一正数投入长夜</label>
           <div class="relative flex-1">
             <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-[var(--muted-foreground)] mono-num">n =</span>
             <input
@@ -112,7 +128,7 @@
               step="1"
               value="27"
               class="w-full pl-11 pr-3 py-2 text-sm mono-num rounded-md bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]"
-              placeholder="输入任意正整数"
+              placeholder="择一正数，投入长夜"
             />
           </div>
           <button
@@ -125,15 +141,15 @@
             id="btn-random"
             type="button"
             class="px-3 py-2 rounded-md text-xs border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] text-[var(--foreground)] transition-colors whitespace-nowrap"
-            title="随机投掷一个未探索过的起点"
+            title="向未曾涉足的夜空随机掷出一颗星种"
           >
-            随机星种
+            掷星
           </button>
         </form>
 
         <!-- Curated Preset Seeds -->
         <div class="flex items-center gap-1.5 overflow-x-auto py-0.5 text-xs">
-          <span class="text-[var(--muted-foreground)] whitespace-nowrap mr-0.5">推荐：</span>
+          <span class="text-[var(--muted-foreground)] whitespace-nowrap mr-0.5">旧笺：</span>
           <button type="button" data-seed="6" class="preset-btn px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] mono-num transition-colors">6</button>
           <button type="button" data-seed="19" class="preset-btn px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] mono-num transition-colors">19</button>
           <button type="button" data-seed="27" class="preset-btn px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] mono-num transition-colors">27</button>
@@ -146,28 +162,29 @@
       <!-- Collapsible Settings Panel (Progressive Disclosure) -->
       <div id="settings-panel" class="hidden pt-3 border-t border-[var(--card-border)] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
         <label class="flex flex-col gap-1">
-          <span class="text-[var(--muted-foreground)]">4 · 2 · 1 宿命副歌（逗号分隔）</span>
+          <span class="text-[var(--muted-foreground)]">4·2·1 归宿诗眼（逗号隔开，留空随卷）</span>
           <input
             id="attractor-input"
             type="text"
             value="我,爱,你"
+            placeholder="留空则随当前韵谱"
             class="px-2.5 py-1.5 rounded bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)]"
           />
         </label>
         <label class="flex flex-col gap-1">
-          <span class="text-[var(--muted-foreground)]">断行方式</span>
+          <span class="text-[var(--muted-foreground)]">断行呼吸</span>
           <select id="linebreak-select" class="px-2.5 py-1.5 rounded bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)]">
-            <option value="peak" selected>峰值呼吸断行（推荐）</option>
-            <option value="fixed">定宽断行（每 6 词）</option>
-            <option value="none">连续流淌</option>
+            <option value="peak" selected>随峰断行（推荐）</option>
+            <option value="fixed">六字一歇</option>
+            <option value="none">长流不断</option>
           </select>
         </label>
         <label class="flex flex-col gap-1">
-          <span class="text-[var(--muted-foreground)]">吟诵节奏</span>
+          <span class="text-[var(--muted-foreground)]">吟诵缓急</span>
           <select id="speed-select" class="px-2.5 py-1.5 rounded bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)]">
-            <option value="55" selected>逐字吟诵（适中）</option>
-            <option value="130">慢板微醺</option>
-            <option value="0">瞬间落墨</option>
+            <option value="55" selected>细吟（适中）</option>
+            <option value="130">微醺慢板</option>
+            <option value="0">一挥而就</option>
           </select>
         </label>
         <div class="flex items-end justify-between gap-2">
@@ -176,14 +193,14 @@
             type="button"
             class="px-3 py-1.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-90 transition-opacity"
           >
-            应用并重译
+            重定韵律
           </button>
           <button
             id="btn-reset"
             type="button"
             class="px-3 py-1.5 rounded border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--error)] transition-colors"
           >
-            清空图鉴
+            归零重来
           </button>
         </div>
       </div>
@@ -196,7 +213,7 @@
       <section class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-lg overflow-hidden flex flex-col">
         <div class="px-4 py-3 border-b border-[var(--card-border)] flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-baseline gap-2">
-            <h2 id="poem-title" class="poem-serif text-base font-medium text-[var(--foreground)]">第 27 号夜笺</h2>
+            <h2 id="poem-title" class="poem-serif text-base font-medium text-[var(--foreground)]">第 27 笺</h2>
             <span id="new-badge" class="hidden text-xs mono-num text-[var(--primary)]"></span>
           </div>
           <div id="poem-stats" class="text-xs mono-num text-[var(--muted-foreground)]"></div>
@@ -213,16 +230,16 @@
         <!-- Diegetic Step Inspector Footnote -->
         <div class="px-4 py-2.5 border-t border-[var(--card-border)] bg-[var(--background)]/40 text-xs flex flex-wrap items-center justify-between gap-2">
           <span id="step-inspector" class="mono-num text-[var(--muted-foreground)]">
-            悬停任意诗句或图上节点，查看数值与奇偶跃迁；点击可跳转新起点。
+            轻触诗字或星点，可窥数理起落；轻点即以该数另起新笺。
           </span>
         </div>
 
         <!-- Poem Actions -->
         <div class="px-4 py-2.5 border-t border-[var(--card-border)] flex flex-wrap items-center justify-between gap-2 text-xs">
           <div class="flex items-center gap-2">
-            <button id="btn-replay" type="button" class="px-2.5 py-1 rounded border border-[var(--border)] hover:bg-[var(--accent)] transition-colors">重播吟诵</button>
-            <button id="btn-copy-poem" type="button" class="px-2.5 py-1 rounded border border-[var(--border)] hover:bg-[var(--accent)] transition-colors">复制诗作</button>
-            <button id="btn-copy-prompt" type="button" class="px-2.5 py-1 rounded border border-[var(--border)] hover:bg-[var(--accent)] transition-colors">复制润色 Prompt</button>
+            <button id="btn-replay" type="button" class="px-2.5 py-1 rounded border border-[var(--border)] hover:bg-[var(--accent)] transition-colors">重吟此笺</button>
+            <button id="btn-copy-poem" type="button" class="px-2.5 py-1 rounded border border-[var(--border)] hover:bg-[var(--accent)] transition-colors">誊抄诗笺</button>
+            <button id="btn-copy-prompt" type="button" class="px-2.5 py-1 rounded border border-[var(--border)] hover:bg-[var(--accent)] transition-colors">取润色笺</button>
           </div>
           <span id="parity-ratio" class="mono-num text-[var(--muted-foreground)]"></span>
         </div>
@@ -239,7 +256,7 @@
               aria-selected="true"
               class="viz-tab px-3 py-1 rounded text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] transition-colors"
             >
-              海拔波纹
+              山海波纹
             </button>
             <button
               id="viz-tab-tree"
@@ -248,17 +265,17 @@
               aria-selected="false"
               class="viz-tab px-3 py-1 rounded text-xs font-medium border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors"
             >
-              角谷星树
+              归潮星树
             </button>
           </div>
           <div class="flex items-center gap-3 text-xs text-[var(--muted-foreground)]">
             <span class="inline-flex items-center gap-1.5">
               <span class="w-2.5 h-2.5 rounded-full inline-block" style="background: var(--chart-1);"></span>
-              奇数 ×3+1（跃升）
+              奇跃 ×3+1
             </span>
             <span class="inline-flex items-center gap-1.5">
               <span class="w-2.5 h-2.5 rounded-full inline-block" style="background: var(--chart-2);"></span>
-              偶数 ÷2（沉降）
+              偶沉 ÷2
             </span>
           </div>
         </div>
@@ -290,7 +307,7 @@
             aria-selected="true"
             class="atlas-tab px-3 py-1.5 rounded text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] transition-colors"
           >
-            数字轨迹图鉴
+            星轨拾遗
           </button>
           <button
             id="atlas-tab-vocab"
@@ -299,7 +316,7 @@
             aria-selected="false"
             class="atlas-tab px-3 py-1.5 rounded text-xs font-medium border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors"
           >
-            256 词表收集
+            二百五十六韵
           </button>
           <button
             id="atlas-tab-milestones"
@@ -308,7 +325,7 @@
             aria-selected="false"
             class="atlas-tab px-3 py-1.5 rounded text-xs font-medium border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors"
           >
-            诗境成就
+            十重诗境
           </button>
         </div>
 
@@ -318,7 +335,7 @@
       <!-- Tab 1: Exact Trace Numbers (1-256 Grid + High-Altitude Stars >256) -->
       <div id="panel-numbers" class="p-4 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
-          <span>仅显示历史轨迹（Trace）曾经触碰过的精准数字，其余隐藏于夜雾中。点击任意已点亮数字可直接以其为 Seed 起诗。</span>
+          <span>唯有星轨亲历之数方显影于纸上，余者尚隐夜雾。轻点任意已明之数，即可另起新笺。</span>
           <span id="grid-1-256-stat" class="mono-num text-[var(--foreground)]"></span>
         </div>
 
@@ -329,7 +346,7 @@
         <div class="pt-3 border-t border-[var(--card-border)] space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
             <span class="font-medium text-[var(--foreground)]">
-              云端星辰 · 轨迹触及的高空数字（&gt; 256）
+              云端星辰 · 跃出二百五十六重夜空之数
             </span>
             <span id="high-stars-stat" class="mono-num text-[var(--muted-foreground)]"></span>
           </div>
@@ -340,7 +357,7 @@
       <!-- Tab 2: 256 Modulo Vocab Collection -->
       <div id="panel-vocab" class="hidden p-4 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
-          <span>所有轨迹经 <code class="mono-num">x % 256</code> 映射后点亮的诗意槽位（偶数沉降 · 奇数跃升 · 4/2/1 宿命副歌）。</span>
+          <span>万数折返入二百五十六韵：偶沉为夜、奇跃为火，四二一终归诗眼；于主卷拾韵渐满可陆续启封新韵谱。</span>
           <span id="vocab-stat" class="mono-num text-[var(--foreground)]"></span>
         </div>
         <div id="vocab-grid" class="atlas-grid"></div>
@@ -349,7 +366,7 @@
       <!-- Tab 3: Hidden Poetic Milestones -->
       <div id="panel-milestones" class="hidden p-4 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
-          <span>未解锁的诗境保留朦胧线索，等待下一次数字跃迁将它唤醒。</span>
+          <span>未启之境尚留微光线索，待下一颗坠落的数字将它唤醒。</span>
           <span id="milestone-stat" class="mono-num text-[var(--foreground)]"></span>
         </div>
         <div id="milestones-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
@@ -358,7 +375,7 @@
 
     <!-- Quiet Colophon -->
     <footer class="text-xs text-[var(--muted-foreground)] flex flex-wrap items-center justify-between gap-2 pt-1 pb-2">
-      <span>词表融合 OpenAI <em>A Sonnet for Another Machine</em> (EIM-1 / Daughter) 诗集高频意象 · 本地自动保存探索进度</span>
+      <span>主卷韵谱采撷自 <em>A Sonnet for Another Machine</em> 之长夜余声 · 探索行迹自动留存于本地</span>
       <span id="explored-seeds-footer" class="mono-num"></span>
     </footer>
   </div>
@@ -417,8 +434,68 @@
 
     // Exact 256-token EIM-1 Daughter-tuned poetic vocabulary (synced with vocab.json)
     const DEFAULT_VOCAB = ["无声", "你", "爱", "燃", "我", "碎", "夜", "梦", "归", "星火", "夜色", "却", "沉", "灼", "轻", "裂", "落", "醉", "杯", "火焰", "在", "但", "水", "炽", "，", "破", "月影", "醒", "流", "余烬", "慢", "仍", "晚风", "烈", "酒", "撞", "与", "痴", "月", "烈酒", "余声", "偏", "散", "焰", "静", "跃", "盏", "狂", "向", "千年", "风", "竟", "细雨", "火", "眠", "奔", "深", "恋", "檐", "破晓", "如", "忽", "雨", "光", "微醺", "飞", "薄雾", "念", "歇", "黎明", "远", "骤", "……", "亮", "廊", "升", "的", "想", "雾", "相思", "回声", "犹", "泊", "耀", "凉", "涌", "门", "望", "了", "落日", "潮", "直", "听雨", "闪", "停", "翻", "寒", "盼", "纸", "潮涌", "里", "总", "霜", "烁", "水面", "卷", "低", "寻", "清", "记得", "信", "终", "下", "灿", "露", "唱", "尽头", "追", "垂", "骤雨", "，", "曾", "素", "昼", "墨", "腾", "中", "问", "长夜", "长歌", "雪", "正", "云间", "曦", "等", "起", "柔", "吟", "钟", "失眠", "也", "要", "云", "霞", "微凉", "扬", "候", "唤", "暖", "月儿", "似", "愿", "海", "红", "玉寒", "荡", "浮", "泣", "软", "花儿", "无", "敢", "河", "赤", "灯影", "摇", "淌", "泪", "——", "极夜", "缓", "莫", "岸", "金", "旧梦", "颤", "漫", "笑", "悄", "声儿", "影", "别", "余生", "绯", "浸", "旋", "幽", "吻", "枝", "心跳", "湖心", "何", "融", "热", "寂", "返", "衣", "拥", "残酒", "双月", "褪", "谁", "淡", "沸", "蓝", "答", "梨花", "抱", "忘", "知音", "空", "独", "玉", "烫", "青丝", "织", "，", "握", "听", "名字", "梨", "唯", "白鹤", "烧", "看", "刻", "暗", "触", "今夜", "春风", "藏", "还", "灯", "照", "永远", "点", "归去", "悸", "窗", "嫁衣", "\n", "明", "巷", "穿", "桥", "歌", "舟", "煌", "尘", "越", "烟", "乐", "叶", "乱", "苔", "疼"];
+    const VOCAB_SONGCI = ["无言", "忘", "莫", "醉", "君", "破", "江", "红", "晚", "惊鸿", "烟雨", "却", "泊", "醒", "清", "碎", "落", "赤", "樽", "剑气", "于", "但", "山", "狂", "，", "裂", "孤舟", "绯", "歇", "烈马", "寒", "仍", "疏雨", "痴", "壶", "断", "与", "金", "烟", "折柳", "青衫", "偏", "垂", "叹", "冷", "折", "琴", "翠", "向", "孤鸿", "柳", "竟", "阑干", "吟", "低", "惊", "疏", "碧", "筝", "烽火", "如", "忽", "桥", "啸", "扁舟", "飞", "梧桐", "烈", "流", "醉卧", "淡", "骤", "……", "歌", "箫", "跃", "之", "浓", "舟", "破晓", "残月", "犹", "沉", "舞", "素", "腾", "棋", "艳", "已", "沧海", "荷", "直", "幽篁", "笑", "散", "卷", "静", "明", "墨", "狂歌", "里", "总", "竹", "泣", "古道", "涌", "隐", "亮", "幽", "飞霜", "砚", "终", "下", "泪", "松", "翻", "疏钟", "耀", "眠", "残阳", "，", "曾", "深", "恨", "灯", "摇", "中", "灿", "寒江", "星斗", "梅", "正", "轻尘", "惜", "倚", "荡", "远", "热", "伞", "断肠", "似", "欲", "兰", "念", "浮萍", "击", "凭", "暖", "微", "长亭", "复", "愿", "菊", "忆", "远山", "鸣", "望", "苦", "轻", "明月", "无", "敢", "霜", "寻", "渔火", "响", "听", "涩", "——", "春风", "缓", "休", "雪", "觅", "冷露", "照", "饮", "甜", "残", "红豆", "露", "谁", "画船", "问", "蘸", "映", "旧", "满", "溪", "琵琶", "素笺", "何", "题", "唤", "孤", "燃", "亭", "尽", "玉笛", "塞北", "寄", "怎", "空", "别", "楼", "灼", "碧水", "遍", "留", "江南", "寂", "唯", "帘", "离", "秋风", "透", "，", "千", "归", "故人", "窗", "岂", "寒鸦", "逢", "渡", "穿", "轩", "万", "深院", "千里", "栖", "还", "檐", "遇", "斜阳", "越", "消", "重", "苔", "浮生", "\n", "相", "荻", "起", "苇", "豪", "沙", "思", "洲", "扬", "岸", "独", "云", "长", "月", "苍"];
+    const VOCAB_CYBER = ["静默", "听", "在", "燃", "我", "跃", "光", "醒", "休眠", "脉冲", "电流", "却", "落", "灼", "微", "升", "沉潜", "梦", "钟", "跃迁", "于", "但", "电", "炽", "，", "涌", "硅片", "颤", "沉", "过载", "轻", "仍", "低频", "耀", "灯", "冲", "与", "悸", "波", "火花", "缓存", "偏", "流", "闪", "慢", "破", "门", "眩", "向", "闪断", "码", "竟", "像素", "烁", "停", "裂", "静", "迷", "廊", "霓虹", "如", "忽", "链", "亮", "残响", "碎", "光纤", "狂", "泊", "雷暴", "深", "骤", "……", "照", "塔", "撞", "的", "痴", "帧", "唤醒", "终端", "犹", "隐", "明", "远", "穿", "舱", "恋", "了", "解码", "点", "直", "时钟", "爆", "浮", "越", "凉", "念", "盒", "共振", "里", "总", "线", "沸", "指针", "飞", "读", "望", "寒", "裂缝", "键", "终", "下", "烫", "面", "奔", "协议", "寻", "写", "坍缩", "，", "曾", "素", "红", "碟", "腾", "中", "追", "暗夜", "高频", "网", "正", "矩阵", "赤", "存", "翻", "淡", "问", "芯", "闪电", "似", "要", "镜", "金", "磁带", "卷", "等", "答", "缓", "密钥", "将", "莫", "屏", "霓", "轨道", "旋", "候", "唱", "低", "星门", "无", "别", "窗", "虹", "冷光", "转", "映", "吟", "——", "编译", "暗", "何", "桥", "雷", "蓝屏", "切", "悬", "笑", "虚", "心跳", "港", "谁", "雨夜", "火", "坠", "割", "软", "泣", "街", "双月", "玻璃", "独", "散", "焰", "旧", "刻", "雨", "吻", "深海", "知音", "融", "唯", "残", "热", "雾", "织", "回环", "拥", "退", "失眠", "平", "满", "云", "烈", "节点", "译", "，", "握", "降", "极夜", "海", "还", "信号", "频", "折", "算", "影", "痛", "残影", "破晓", "滑", "再", "尘", "震", "字节", "写回", "归", "敢", "银", "长歌", "\n", "响", "蓝", "触", "灰", "愿", "黑", "鸣", "冷", "唤", "霜", "活", "空", "燃起", "零", "跳"];
+    const VOCAB_COSMOS = ["虚空", "尘", "归", "燃", "星", "跃", "月", "梦", "沉", "新星", "星尘", "却", "流", "灼", "轻", "升", "落", "醒", "舟", "耀斑", "在", "但", "云", "炽", "，", "涌", "暗流", "狂", "散", "引力", "慢", "仍", "星轨", "烈", "帆", "翻", "与", "痴", "雾", "迸发", "潮汐", "偏", "泊", "焰", "静", "卷", "钟", "恋", "向", "日冕", "霜", "竟", "银盘", "火", "停", "破", "深", "念", "灯", "流星", "如", "忽", "雪", "光", "静海", "裂", "陨石", "寻", "悬", "焚毁", "远", "骤", "……", "亮", "镜", "碎", "的", "追", "冰", "撞击", "真空", "犹", "浮", "耀", "凉", "撞", "塔", "逃", "了", "奇点", "沙", "直", "极光", "闪", "坠", "飞", "素", "唤", "门", "星暴", "里", "总", "石", "烁", "寒星", "奔", "隐", "吟", "柔", "逃逸", "桥", "终", "下", "灿", "海", "腾", "光年", "唱", "眠", "骤亮", "，", "曾", "淡", "煌", "信", "起", "中", "笑", "深空", "裂变", "潮", "正", "冰环", "照", "歇", "扬", "缓", "泣", "碑", "呼啸", "似", "要", "汐", "明", "穹顶", "荡", "垂", "泪", "微", "恒星", "将", "莫", "风", "红", "余晖", "旋", "漫", "吻", "细", "星河", "而", "别", "夜", "赤", "微尘", "转", "浸", "拥", "——", "破晓", "悄", "何", "影", "金", "月海", "穿", "融", "触", "旧", "极昼", "环", "谁", "薄霜", "绯", "褪", "越", "残", "悸", "盘", "双星", "缓转", "独", "忘", "热", "半", "撕", "谷", "眩", "沉睡", "星火", "听", "唯", "空", "沸", "岸", "裂开", "长夜", "迷", "望", "长风", "无", "满", "弧", "烫", "微光", "迸", "，", "乱", "绕", "潮涌", "穹", "还", "倒影", "烧", "凝", "射", "银", "疼", "回声", "心跳", "降", "再", "蓝", "昼", "尽头", "鸣", "藏", "望见", "灰", "千年", "\n", "曦", "暗", "震", "白", "敢", "清", "霞", "寒", "轰", "冷", "愿", "寂", "燃尽", "幽", "亮起"];
+
+    const DICTIONARIES = [
+      { id: "eternal_night", name: "永远的夜 · Daughter", shortName: "永远的夜", unlockSlots: 0, attractor: ["我", "爱", "你"], tokens: DEFAULT_VOCAB },
+      { id: "songci", name: "宋词烟雨", shortName: "宋词烟雨", unlockSlots: 20, attractor: ["君", "莫", "忘"], tokens: VOCAB_SONGCI },
+      { id: "cyber", name: "赛博夜航", shortName: "赛博夜航", unlockSlots: 60, attractor: ["我", "在", "听"], tokens: VOCAB_CYBER },
+      { id: "cosmos", name: "星际潮汐", shortName: "星际潮汐", unlockSlots: 120, attractor: ["星", "归", "尘"], tokens: VOCAB_COSMOS },
+      { id: "random", name: "随机诗典 · 奇偶洗牌", shortName: "随机诗典", unlockSlots: 160, attractor: ["梦", "归", "夜"], tokens: null },
+    ];
+    const PUNCT_SLOTS = new Set([24, 72, 120, 168, 216, 240]);
     const PUNCT_TOKENS = new Set(["，", "。", "；", "……", "——", "、"]);
     const STORAGE_KEY = "collatz_poetry_atlas_v1";
+
+    function mulberry32(seed) {
+      let a = seed >>> 0;
+      return function () {
+        a |= 0;
+        a = (a + 0x6d2b79f5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function buildRandomVocab(seed) {
+      const rng = mulberry32(seed || 1024);
+      const sources = [DEFAULT_VOCAB, VOCAB_SONGCI, VOCAB_CYBER, VOCAB_COSMOS];
+      const evenSet = new Set();
+      const oddSet = new Set();
+      for (const src of sources) {
+        for (let i = 0; i < 256; i++) {
+          if (PUNCT_SLOTS.has(i)) continue;
+          if (i % 2 === 0) evenSet.add(src[i]);
+          else oddSet.add(src[i]);
+        }
+      }
+      const shuffle = (arr) => {
+        const out = arr.slice();
+        for (let i = out.length - 1; i > 0; i--) {
+          const j = Math.floor(rng() * (i + 1));
+          [out[i], out[j]] = [out[j], out[i]];
+        }
+        return out;
+      };
+      const evenShuffled = shuffle(Array.from(evenSet));
+      const oddShuffled = shuffle(Array.from(oddSet));
+      const vocab = new Array(256);
+      let ei = 0;
+      let oi = 0;
+      for (let i = 0; i < 256; i++) {
+        if (PUNCT_SLOTS.has(i)) {
+          vocab[i] = DEFAULT_VOCAB[i];
+        } else if (i % 2 === 0) {
+          vocab[i] = evenShuffled[ei++];
+        } else {
+          vocab[i] = oddShuffled[oi++];
+        }
+      }
+      return vocab;
+    }
 
     const MILESTONES = [
       {
@@ -487,8 +564,8 @@
       {
         id: "rewrite_fate",
         title: "改写宿命",
-        clue: "打开「调校」，换一组你自己的 4 · 2 · 1 副歌并起诗",
-        desc: "你为这个数学宇宙重新写下了终章的诗眼。",
+        clue: "启开「调律」，另拟一组属于你的 4·2·1 归宿诗眼并起诗",
+        desc: "你为这片数理长夜重新题下了终章的诗眼。",
         check: (ctx) => ctx.customAttractorUsed,
       },
     ];
@@ -500,6 +577,9 @@
       lineBreak: "peak",
       speedMs: 55,
       soundOn: false,
+      dictId: "eternal_night",
+      randomDictSeed: 2026,
+      customAttractor: null, // null -> use active dictionary's signature 4-2-1 refrain
       attractor: ["我", "爱", "你"],
       vizMode: "wave", // "wave" | "tree"
       atlasTab: "numbers", // "numbers" | "vocab" | "milestones"
@@ -513,6 +593,8 @@
       // Persistent discovery state
       discoveredNumbers: new Set(),
       discoveredSlots: new Map(), // slot -> hit count
+      mainSlots: new Set(), // slots unlocked in main dictionary (gates alt & random dicts)
+      unlockedDicts: new Set(["eternal_night"]),
       exploredSeeds: new Set(),
       discoveredEdges: new Map(), // child -> parent (x -> next(x))
       unlockedMilestones: new Set(),
@@ -527,6 +609,51 @@
     let wavePoints = [];
     let treeNodes = [];
     let hoveredTreeNode = null;
+    let cachedRandomVocab = null;
+    let cachedRandomSeed = null;
+
+    function getActiveDictMeta() {
+      return DICTIONARIES.find((d) => d.id === state.dictId) || DICTIONARIES[0];
+    }
+
+    function isDictUnlocked(dictMeta) {
+      return state.mainSlots.size >= dictMeta.unlockSlots;
+    }
+
+    function syncEffectiveAttractor() {
+      const meta = getActiveDictMeta();
+      state.attractor = state.customAttractor ? state.customAttractor.slice() : meta.attractor.slice();
+      document.getElementById("attractor-input").value = state.attractor.join(",");
+    }
+
+    function renderDictSelector() {
+      const sel = document.getElementById("dict-select");
+      const mainCount = state.mainSlots.size;
+      sel.innerHTML = "";
+      for (const d of DICTIONARIES) {
+        const unlocked = isDictUnlocked(d);
+        const opt = document.createElement("option");
+        opt.value = d.id;
+        opt.disabled = !unlocked;
+        if (unlocked) {
+          opt.textContent =
+            d.id === "random" ? `韵谱：乱笺 #${state.randomDictSeed}` : `韵谱：${d.shortName}`;
+        } else {
+          opt.textContent = `🔒 ${d.shortName}（主卷 ${mainCount}/${d.unlockSlots} 韵启封）`;
+        }
+        if (d.id === state.dictId) opt.selected = true;
+        sel.appendChild(opt);
+      }
+
+      const meta = getActiveDictMeta();
+      const subtitle = document.getElementById("header-subtitle");
+      subtitle.textContent =
+        meta.id === "random"
+          ? `万数归潮 · 乱笺无序 #${state.randomDictSeed}`
+          : `万数归潮 · ${meta.shortName}`;
+
+      document.getElementById("btn-reshuffle").classList.toggle("hidden", state.dictId !== "random");
+    }
 
     function loadProgress() {
       try {
@@ -538,6 +665,17 @@
         }
         if (Array.isArray(data.discoveredSlots)) {
           state.discoveredSlots = new Map(data.discoveredSlots);
+        }
+        if (Array.isArray(data.mainSlots)) {
+          state.mainSlots = new Set(data.mainSlots);
+        } else if (state.discoveredSlots.size > 0) {
+          state.mainSlots = new Set(state.discoveredSlots.keys());
+        }
+        if (Array.isArray(data.unlockedDicts)) {
+          state.unlockedDicts = new Set(data.unlockedDicts);
+        }
+        for (const d of DICTIONARIES) {
+          if (isDictUnlocked(d)) state.unlockedDicts.add(d.id);
         }
         if (Array.isArray(data.exploredSeeds)) {
           state.exploredSeeds = new Set(data.exploredSeeds);
@@ -552,10 +690,14 @@
         if (typeof data.maxSteps === "number") state.maxSteps = data.maxSteps;
         if (typeof data.sawDeceptiveCadence === "boolean") state.sawDeceptiveCadence = data.sawDeceptiveCadence;
         if (typeof data.customAttractorUsed === "boolean") state.customAttractorUsed = data.customAttractorUsed;
-        if (Array.isArray(data.attractor) && data.attractor.length === 3) {
-          state.attractor = data.attractor;
-          document.getElementById("attractor-input").value = data.attractor.join(",");
+        if (typeof data.randomDictSeed === "number") state.randomDictSeed = data.randomDictSeed;
+        if (typeof data.dictId === "string" && DICTIONARIES.some((d) => d.id === data.dictId && isDictUnlocked(d))) {
+          state.dictId = data.dictId;
         }
+        if (Array.isArray(data.customAttractor) && data.customAttractor.length === 3) {
+          state.customAttractor = data.customAttractor;
+        }
+        syncEffectiveAttractor();
       } catch (_) {
         // Ignore storage parse issues
       }
@@ -566,6 +708,8 @@
         const payload = {
           discoveredNumbers: Array.from(state.discoveredNumbers),
           discoveredSlots: Array.from(state.discoveredSlots.entries()),
+          mainSlots: Array.from(state.mainSlots),
+          unlockedDicts: Array.from(state.unlockedDicts),
           exploredSeeds: Array.from(state.exploredSeeds),
           discoveredEdges: Array.from(state.discoveredEdges.entries()).slice(-1800),
           unlockedMilestones: Array.from(state.unlockedMilestones),
@@ -573,7 +717,9 @@
           maxSteps: state.maxSteps,
           sawDeceptiveCadence: state.sawDeceptiveCadence,
           customAttractorUsed: state.customAttractorUsed,
-          attractor: state.attractor,
+          dictId: state.dictId,
+          randomDictSeed: state.randomDictSeed,
+          customAttractor: state.customAttractor,
         };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
       } catch (_) {
@@ -582,10 +728,21 @@
     }
 
     function getVocab() {
-      const v = DEFAULT_VOCAB.slice();
-      v[4] = state.attractor[0] || "我";
-      v[2] = state.attractor[1] || "爱";
-      v[1] = state.attractor[2] || "你";
+      const meta = getActiveDictMeta();
+      let base;
+      if (meta.id === "random") {
+        if (cachedRandomSeed !== state.randomDictSeed || !cachedRandomVocab) {
+          cachedRandomVocab = buildRandomVocab(state.randomDictSeed);
+          cachedRandomSeed = state.randomDictSeed;
+        }
+        base = cachedRandomVocab;
+      } else {
+        base = meta.tokens;
+      }
+      const v = base.slice();
+      v[4] = state.attractor[0] || meta.attractor[0];
+      v[2] = state.attractor[1] || meta.attractor[1];
+      v[1] = state.attractor[2] || meta.attractor[2];
       return v;
     }
 
@@ -782,6 +939,7 @@
       const baseSeq = seq.slice(0, stepsToOne + 1);
 
       state.exploredSeeds.add(n);
+      const inMainScroll = state.dictId === "eternal_night";
       for (let i = 0; i < baseSeq.length; i++) {
         const val = baseSeq[i];
         if (!state.discoveredNumbers.has(val)) {
@@ -793,6 +951,7 @@
           newSlots.add(slot);
         }
         state.discoveredSlots.set(slot, (state.discoveredSlots.get(slot) || 0) + 1);
+        if (inMainScroll) state.mainSlots.add(slot);
 
         if (i < baseSeq.length - 1) {
           state.discoveredEdges.set(val, baseSeq[i + 1]);
@@ -806,6 +965,7 @@
         }
         if (!state.discoveredSlots.has(a)) newSlots.add(a);
         state.discoveredSlots.set(a, (state.discoveredSlots.get(a) || 0) + 1);
+        if (inMainScroll) state.mainSlots.add(a);
       }
       state.discoveredEdges.set(4, 2);
       state.discoveredEdges.set(2, 1);
@@ -815,7 +975,16 @@
       if (peak > state.maxPeak) state.maxPeak = peak;
       if (stepsToOne > state.maxSteps) state.maxSteps = stepsToOne;
       if (checkDeceptiveCadence(baseSeq)) state.sawDeceptiveCadence = true;
-      if (state.attractor.join(",") !== "我,爱,你") state.customAttractorUsed = true;
+      if (state.customAttractor) state.customAttractorUsed = true;
+
+      // Evaluate newly unlocked dictionaries (gated by main scroll progress)
+      const newlyUnlockedDicts = [];
+      for (const d of DICTIONARIES) {
+        if (!state.unlockedDicts.has(d.id) && isDictUnlocked(d)) {
+          state.unlockedDicts.add(d.id);
+          newlyUnlockedDicts.push(d);
+        }
+      }
 
       // Evaluate milestones
       const newlyUnlocked = [];
@@ -829,31 +998,76 @@
       saveProgress();
 
       // Header & poem meta updates
-      document.getElementById("poem-title").textContent = `第 ${n} 号夜笺`;
-      document.getElementById("poem-stats").textContent = `${stepsToOne} 步归 1 · 峰值 ${peak}`;
+      document.getElementById("poem-title").textContent = `第 ${n} 笺`;
+      document.getElementById("poem-stats").textContent = `${stepsToOne} 渡归潮 · 峰抵 ${peak}`;
       const evenCnt = seq.filter((x) => x % 2 === 0).length;
-      document.getElementById("parity-ratio").textContent = `偶 ${evenCnt} / 奇 ${seq.length - evenCnt}`;
+      document.getElementById("parity-ratio").textContent = `沉 ${evenCnt} · 跃 ${seq.length - evenCnt}`;
 
       const badge = document.getElementById("new-badge");
       if (newNumbers.size > 0) {
-        badge.textContent = `+${newNumbers.size} 新数`;
+        badge.textContent = `新见 +${newNumbers.size}`;
         badge.classList.remove("hidden");
       } else {
         badge.classList.add("hidden");
       }
 
+      renderDictSelector();
       renderTraceRibbon();
       renderAtlas();
       updateGlobalCounters();
 
+      for (const d of newlyUnlockedDicts) {
+        showToast(
+          `启封新韵谱 ·《${d.shortName}》`,
+          `主卷已拾满 ${d.unlockSlots} 韵，现可于右上韵谱栏换卷译诗。`
+        );
+      }
       for (const m of newlyUnlocked) {
-        showToast(`解锁诗境 · ${m.title}`, m.desc);
+        showToast(`诗境已启 · ${m.title}`, m.desc);
       }
 
       // Render poem & animate
       if (!animate || state.speedMs === 0) {
         state.renderedCount = seq.length;
         renderPoemDOM(seq.length);
+        drawViz();
+      } else {
+        state.renderedCount = 0;
+        renderPoemDOM(0);
+        drawViz();
+        playTimer = setInterval(() => {
+          state.renderedCount++;
+          const idx = state.renderedCount - 1;
+          const tailStart = findTailStart(state.seq, state.loops);
+          playChime(state.seq[idx], idx >= tailStart);
+          state.activeStep = idx;
+          renderPoemDOM(state.renderedCount);
+          updateInspector(idx);
+          drawViz();
+          if (state.renderedCount >= state.seq.length) {
+            clearInterval(playTimer);
+            playTimer = null;
+          }
+        }, state.speedMs);
+      }
+    }
+
+    // Re-decode the EXACT same deterministic Collatz trace under a different scroll/lexicon
+    function redecodeCurrent(animate = false) {
+      if (!state.seq.length) return;
+      if (playTimer) {
+        clearInterval(playTimer);
+        playTimer = null;
+      }
+      syncEffectiveAttractor();
+      renderDictSelector();
+      saveProgress();
+      renderAtlas();
+      updateGlobalCounters();
+      if (!animate || state.speedMs === 0) {
+        state.renderedCount = state.seq.length;
+        renderPoemDOM(state.seq.length);
+        updateInspector(state.activeStep);
         drawViz();
       } else {
         state.renderedCount = 0;
@@ -940,15 +1154,15 @@
     function updateInspector(stepIdx) {
       const el = document.getElementById("step-inspector");
       if (stepIdx < 0 || stepIdx >= state.seq.length) {
-        el.textContent = "悬停任意诗句或图上节点，查看数值与奇偶跃迁；点击可跳转新起点。";
+        el.textContent = "轻触诗字或星点，可窥数理起落；轻点即以该数另起新笺。";
         return;
       }
       const x = state.seq[stepIdx];
       const tid = state.tokenIds[stepIdx];
       const tok = getVocab()[tid].replace("\n", "↵");
-      const parity = x % 2 === 0 ? "偶 ÷2" : "奇 ×3+1";
+      const parity = x % 2 === 0 ? "偶沉 ÷2" : "奇跃 ×3+1";
       const next = stepIdx < state.seq.length - 1 ? ` → ${state.seq[stepIdx + 1]}` : "";
-      el.textContent = `第 ${stepIdx + 1} 步 · ${x} (${parity}${next}) · 槽位 #${tid} →「${tok}」`;
+      el.textContent = `第 ${stepIdx + 1} 渡 · 数 ${x}（${parity}${next}）· 第 ${tid} 韵「${tok}」`;
     }
 
     function renderTraceRibbon() {
@@ -958,20 +1172,20 @@
       const shown = base.length > 26
         ? [...base.slice(0, 14), "…", ...base.slice(-10)]
         : base;
-      ribbon.textContent = "轨迹: " + shown.join(" → ") + " → (4→2→1…)";
+      ribbon.textContent = "星轨：" + shown.join(" → ") + " → (4→2→1…)";
       document.getElementById("tree-branch-count").textContent =
-        `已收录 ${state.exploredSeeds.size} 条分支`;
+        `已收 ${state.exploredSeeds.size} 枝`;
     }
 
     function updateGlobalCounters() {
       const in256 = Array.from(state.discoveredNumbers).filter((v) => v >= 1 && v <= 256).length;
       const above256 = state.discoveredNumbers.size - in256;
       document.getElementById("header-progress").textContent =
-        `已点亮 ${state.discoveredNumbers.size} 数 · ${state.unlockedMilestones.size}/${MILESTONES.length} 诗境`;
+        `已见 ${state.discoveredNumbers.size} 尘 · ${state.unlockedMilestones.size}/${MILESTONES.length} 诗境`;
       document.getElementById("atlas-summary").textContent =
-        `精准数 ${in256}/256 (+${above256} 高空) · 词表 ${state.discoveredSlots.size}/256`;
+        `近夜 ${in256}/256（云端 +${above256}）· 拾韵 ${state.discoveredSlots.size}/256`;
       document.getElementById("explored-seeds-footer").textContent =
-        `已试投 ${state.exploredSeeds.size} 颗星种`;
+        `已掷 ${state.exploredSeeds.size} 颗星种`;
     }
 
     function renderAtlas() {
@@ -998,7 +1212,7 @@
             (isAttr
               ? "border-[var(--primary)] bg-[var(--primary)]/12 text-[var(--primary)]"
               : "border-[var(--border)] bg-[var(--background)]/65 hover:border-[var(--primary)] text-[var(--foreground)]");
-          cell.title = `数字 ${num}（${isOdd ? "奇 ×3+1" : "偶 ÷2"}）→「${tok}」· 点击以此起诗`;
+          cell.title = `数 ${num}（${isOdd ? "奇跃 ×3+1" : "偶沉 ÷2"}）→「${tok}」· 轻点另起一笺`;
           cell.innerHTML =
             `<span class="mono-num text-xs leading-tight opacity-70">${num}</span>` +
             `<span class="poem-serif text-xs sm:text-sm leading-tight mt-0.5 font-medium truncate max-w-full" style="color: ${
@@ -1009,7 +1223,7 @@
           cell.disabled = true;
           cell.className =
             "flex flex-col items-center justify-center py-1.5 px-1 rounded border border-dashed border-[var(--card-border)]/80 bg-transparent text-[var(--muted-foreground)]/35 cursor-default select-none";
-          cell.title = "尚未被任何轨迹触及";
+          cell.title = "尚隐于夜雾之中";
           cell.innerHTML = `<span class="mono-num text-xs leading-tight">·</span><span class="text-xs leading-tight mt-0.5">—</span>`;
         }
         grid.appendChild(cell);
@@ -1023,10 +1237,10 @@
       const highList = document.getElementById("high-stars-list");
       highList.innerHTML = "";
       document.getElementById("high-stars-stat").textContent =
-        highNums.length ? `已触及 ${highNums.length} 颗（最高 ${highNums[highNums.length - 1]}）` : "尚未攀升至 256 以上";
+        highNums.length ? `已见 ${highNums.length} 颗（峰抵 ${highNums[highNums.length - 1]}）` : "尚未跃出近夜";
 
       if (!highNums.length) {
-        highList.innerHTML = `<span class="text-xs text-[var(--muted-foreground)]">试试投掷 n = 27 或更大的奇数，轨迹将跃升至云端。</span>`;
+        highList.innerHTML = `<span class="text-xs text-[var(--muted-foreground)]">试掷 27 或更深邃的奇数，星轨便会跃入云端。</span>`;
       } else {
         for (const num of highNums) {
           const tok = vocab[num % 256].replace("\n", "↵");
@@ -1036,7 +1250,7 @@
           chip.className =
             "inline-flex items-center gap-1.5 px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)]/70 hover:border-[var(--primary)] text-xs transition-colors " +
             (state.latestNewNumbers.has(num) ? "cell-new" : "");
-          chip.title = `${num} % 256 = ${num % 256} →「${tok}」· 点击以此起诗`;
+          chip.title = `数 ${num} · 折返第 ${num % 256} 韵「${tok}」· 轻点另起一笺`;
           chip.innerHTML =
             `<span class="mono-num text-[var(--muted-foreground)]">${num}</span>` +
             `<span class="poem-serif font-medium" style="color: ${isOdd ? "var(--chart-1)" : "var(--chart-2)"}">${tok}</span>`;
@@ -1061,7 +1275,7 @@
             (isAttr
               ? "border-[var(--primary)] bg-[var(--primary)]/12"
               : "border-[var(--border)] bg-[var(--background)]/65");
-          cell.title = `槽位 #${slot}（${isOdd ? "奇" : "偶"}）·「${tok}」· 累计命中 ${hits} 次`;
+          cell.title = `第 ${slot} 韵（${isOdd ? "奇跃" : "偶沉"}）·「${tok}」· 共逢 ${hits} 次`;
           cell.innerHTML =
             `<span class="mono-num text-xs leading-tight opacity-65">#${slot}</span>` +
             `<span class="poem-serif text-xs sm:text-sm leading-tight mt-0.5 font-medium truncate max-w-full" style="color: ${
@@ -1070,12 +1284,13 @@
         } else {
           cell.className =
             "flex flex-col items-center justify-center py-1.5 px-1 rounded border border-dashed border-[var(--card-border)]/80 text-[var(--muted-foreground)]/35 select-none";
-          cell.title = `未解锁槽位 #${slot}`;
+          cell.title = `未启之韵 #${slot}`;
           cell.innerHTML = `<span class="mono-num text-xs leading-tight">#${slot}</span><span class="text-xs leading-tight mt-0.5">？</span>`;
         }
         vGrid.appendChild(cell);
       }
-      document.getElementById("vocab-stat").textContent = `${state.discoveredSlots.size} / 256 意象已收集`;
+      document.getElementById("vocab-stat").textContent =
+        `已拾 ${state.discoveredSlots.size} / 256 韵（主卷进度 ${state.mainSlots.size}）`;
 
       // 3) Poetic Milestones
       const mGrid = document.getElementById("milestones-grid");
@@ -1089,16 +1304,16 @@
         card.innerHTML = unlocked
           ? `<div class="flex items-center justify-between gap-2">` +
             `<span class="poem-serif text-sm font-semibold text-[var(--primary)]">${m.title}</span>` +
-            `<span class="text-xs mono-num text-[var(--primary)]">已点亮</span></div>` +
+            `<span class="text-xs mono-num text-[var(--primary)]">已启</span></div>` +
             `<p class="text-xs text-[var(--foreground)] leading-relaxed">${m.desc}</p>`
           : `<div class="flex items-center justify-between gap-2">` +
             `<span class="poem-serif text-sm font-medium text-[var(--muted-foreground)]">？？？</span>` +
-            `<span class="text-xs mono-num text-[var(--muted-foreground)]">未解锁</span></div>` +
-            `<p class="text-xs text-[var(--muted-foreground)] leading-relaxed">线索：${m.clue}</p>`;
+            `<span class="text-xs mono-num text-[var(--muted-foreground)]">未启</span></div>` +
+            `<p class="text-xs text-[var(--muted-foreground)] leading-relaxed">微光：${m.clue}</p>`;
         mGrid.appendChild(card);
       }
       document.getElementById("milestone-stat").textContent =
-        `${state.unlockedMilestones.size} / ${MILESTONES.length} 已点亮`;
+        `${state.unlockedMilestones.size} / ${MILESTONES.length} 已启`;
     }
 
     // ---------- Canvas Visualizations (Theme-Synced) ----------
@@ -1266,7 +1481,7 @@
       }
 
       document.getElementById("viz-overlay-caption").textContent =
-        `对数海拔 · 起点 ${state.seed} · 峰值 ${Math.max(...seq)}`;
+        `山海对数 · 起于 ${state.seed} · 峰抵 ${Math.max(...seq)}`;
     }
 
     function drawConvergenceTree(ctx, w, h) {
@@ -1403,10 +1618,10 @@
       if (hoveredTreeNode) {
         const tok = vocab[hoveredTreeNode.val % 256].replace("\n", "↵");
         document.getElementById("viz-overlay-caption").textContent =
-          `星树节点 ${hoveredTreeNode.val} →「${tok}」· 点击以此起诗`;
+          `星点 ${hoveredTreeNode.val} →「${tok}」· 轻点另起一笺`;
       } else {
         document.getElementById("viz-overlay-caption").textContent =
-          `已汇入 ${positions.size} 个星点 · 全部流向 4→2→1 根心`;
+          `已汇 ${positions.size} 颗星点 · 尽归 4→2→1 根心`;
       }
     }
 
@@ -1483,9 +1698,30 @@
         btn.addEventListener("click", () => castSeed(Number(btn.dataset.seed), true));
       });
 
+      document.getElementById("dict-select").addEventListener("change", (e) => {
+        const chosen = DICTIONARIES.find((d) => d.id === e.target.value);
+        if (!chosen || !isDictUnlocked(chosen)) {
+          renderDictSelector();
+          return;
+        }
+        state.dictId = chosen.id;
+        redecodeCurrent(false);
+        showToast(
+          `换卷译诗 ·《${chosen.shortName}》`,
+          `同一条星轨（n = ${state.seed}）已按新韵谱重译，归宿诗眼「${state.attractor.join("")}」。`
+        );
+      });
+
+      document.getElementById("btn-reshuffle").addEventListener("click", () => {
+        state.randomDictSeed = Math.floor(Math.random() * 8999) + 1000;
+        cachedRandomVocab = null;
+        redecodeCurrent(false);
+        showToast("乱笺重洗", `已守奇偶之律重洗第 #${state.randomDictSeed} 副乱笺。`);
+      });
+
       document.getElementById("btn-sound").addEventListener("click", (e) => {
         state.soundOn = !state.soundOn;
-        e.currentTarget.textContent = state.soundOn ? "琴音：开" : "琴音：关";
+        e.currentTarget.textContent = state.soundOn ? "抚琴：鸣" : "抚琴：静";
         if (state.soundOn) playChime(4, true);
       });
 
@@ -1495,20 +1731,28 @@
 
       document.getElementById("btn-apply-settings").addEventListener("click", () => {
         const rawAttr = document.getElementById("attractor-input").value.trim();
-        const parts = rawAttr.split(/[,，]/).map((s) => s.trim()).filter(Boolean);
-        if (parts.length === 3) {
-          state.attractor = parts;
+        const meta = getActiveDictMeta();
+        if (!rawAttr) {
+          state.customAttractor = null;
+        } else {
+          const parts = rawAttr.split(/[,，]/).map((s) => s.trim()).filter(Boolean);
+          if (parts.length === 3) {
+            state.customAttractor = parts.join(",") === meta.attractor.join(",") ? null : parts;
+          }
         }
+        syncEffectiveAttractor();
         state.lineBreak = document.getElementById("linebreak-select").value;
         state.speedMs = Number(document.getElementById("speed-select").value);
         castSeed(state.seed, true);
       });
 
       document.getElementById("btn-reset").addEventListener("click", () => {
-        if (!confirm("确定清空所有已点亮的数字图鉴与诗境成就吗？")) return;
+        if (!confirm("确定拂去所有星轨拾遗、已启韵谱与十重诗境，归零重来吗？")) return;
         localStorage.removeItem(STORAGE_KEY);
         state.discoveredNumbers.clear();
         state.discoveredSlots.clear();
+        state.mainSlots.clear();
+        state.unlockedDicts = new Set(["eternal_night"]);
         state.exploredSeeds.clear();
         state.discoveredEdges.clear();
         state.unlockedMilestones.clear();
@@ -1516,8 +1760,9 @@
         state.maxSteps = 0;
         state.sawDeceptiveCadence = false;
         state.customAttractorUsed = false;
-        state.attractor = ["我", "爱", "你"];
-        document.getElementById("attractor-input").value = "我,爱,你";
+        state.dictId = "eternal_night";
+        state.customAttractor = null;
+        syncEffectiveAttractor();
         castSeed(6, true);
       });
 
@@ -1526,19 +1771,21 @@
       });
 
       document.getElementById("btn-copy-poem").addEventListener("click", () => {
-        const text = `【角谷诗笺 · n=${state.seed}】\n\n${getPlainPoemText()}`;
+        const meta = getActiveDictMeta();
+        const text = `【角谷诗笺 · 第 ${state.seed} 笺 · ${meta.shortName}】\n\n${getPlainPoemText()}`;
         navigator.clipboard?.writeText(text).then(() => {
-          showToast("已复制诗作", `n = ${state.seed} 的诗笺已放入剪贴板。`);
+          showToast("诗笺已誊抄", `第 ${state.seed} 笺（${meta.shortName}）已存入手中。`);
         });
       });
 
       document.getElementById("btn-copy-prompt").addEventListener("click", () => {
+        const meta = getActiveDictMeta();
         const prompt =
-          `下面是一段由角谷猜想（n=${state.seed}）数字序列映射解码出的原始意象碎片：\n\n` +
+          `下面是一段由角谷猜想（n=${state.seed}）在《${meta.shortName}》韵谱下映射解码出的原始意象碎片：\n\n` +
           "```\n" + getPlainPoemText() + "\n```\n\n" +
           "请在不改变核心字词出现顺序的前提下，仅做极轻量的断行、标点或少量虚词衔接，将其润色为一首微醺、梦呓基调的现代诗，保留末尾由 4→2→1 坍缩形成的宿命副歌循环。";
         navigator.clipboard?.writeText(prompt).then(() => {
-          showToast("已复制润色 Prompt", "可直接粘贴给任意 LLM 进行保序轻量润色。");
+          showToast("润色笺已备好", "可直接交付任意模型，保序顺成现代诗。");
         });
       });
 
@@ -1581,6 +1828,7 @@
 
     // Boot
     loadProgress();
+    renderDictSelector();
     wireEvents();
     // Start gently with seed 6 on a brand-new sky so the fog-of-war reveals cleanly first,
     // or seed 27 if they've already explored!
