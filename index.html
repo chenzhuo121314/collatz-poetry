@@ -157,7 +157,14 @@
       </div>
 
       <!-- Collapsible Settings Panel (Progressive Disclosure) -->
-      <div id="settings-panel" class="hidden pt-3 border-t border-[var(--card-border)] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+      <div id="settings-panel" class="hidden pt-3 border-t border-[var(--card-border)] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
+        <label class="flex flex-col gap-1">
+          <span class="text-[var(--muted-foreground)]">采诗之法</span>
+          <select id="sampling-select" class="px-2.5 py-1.5 rounded bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)]">
+            <option value="golden" selected>首数采韵（破尾重）</option>
+            <option value="full">全轨尽录</option>
+          </select>
+        </label>
         <label class="flex flex-col gap-1">
           <span class="text-[var(--muted-foreground)]">4·2·1 归宿诗眼（逗号隔开，留空随卷）</span>
           <input
@@ -506,7 +513,7 @@
         id: "seed_six",
         title: "初夜微燃",
         clue: "试投一颗小而清冽的经典偶星（n < 10）",
-        desc: "n = 6：夜燃夜色，碎落，归。",
+        desc: "n = 6：短促八渡，初听长夜落潮。",
         check: (ctx) => ctx.exploredSeeds.has(6),
       },
       {
@@ -571,6 +578,7 @@
     const state = {
       seed: 6,
       loops: 2,
+      samplingMode: "golden", // "golden" (首数采韵) | "full" (全轨尽录)
       lineBreak: "peak",
       speedMs: 55,
       soundOn: false,
@@ -583,6 +591,8 @@
       // Current run data
       seq: [],
       tokenIds: [],
+      selectedIndices: [],
+      selectedSet: new Set(),
       renderedCount: 0,
       activeStep: -1,
       latestNewNumbers: new Set(),
@@ -703,6 +713,10 @@
         if (typeof data.sawDeceptiveCadence === "boolean") state.sawDeceptiveCadence = data.sawDeceptiveCadence;
         if (typeof data.customAttractorUsed === "boolean") state.customAttractorUsed = data.customAttractorUsed;
         if (typeof data.randomDictSeed === "number") state.randomDictSeed = data.randomDictSeed;
+        if (data.samplingMode === "golden" || data.samplingMode === "full") {
+          state.samplingMode = data.samplingMode;
+          document.getElementById("sampling-select").value = data.samplingMode;
+        }
         if (typeof data.dictId === "string" && DICTIONARIES.some((d) => d.id === data.dictId && isDictUnlocked(d))) {
           state.dictId = data.dictId;
         } else {
@@ -735,6 +749,7 @@
           customAttractorUsed: state.customAttractorUsed,
           dictId: state.dictId,
           randomDictSeed: state.randomDictSeed,
+          samplingMode: state.samplingMode,
           customAttractor: state.customAttractor,
         };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
@@ -791,23 +806,89 @@
       return seq.length - tailLen;
     }
 
-    function buildPoemLines(seq, vocab, loops, lineBreak) {
-      const tokenIds = seq.map((x) => x % vocab.length);
+    // Parity-preserving avalanche integer mix:
+    // locks {1, 2, 4} to the attractor refrain, preserves odd/even parity, and breaks rigid x % 256 periodicity.
+    function mapToSlot(x, seed = 0, mode = "golden", vocabSize = 256) {
+      if (x === 1 || x === 2 || x === 4) return x;
+      if (mode === "full") return x % vocabSize;
+      const parity = x % 2 === 0 ? 0 : 1;
+      const lo = x >>> 0;
+      const hi = Math.floor(x / 4294967296) >>> 0;
+      let h = (lo ^ Math.imul(hi, 0x85ebca6b) ^ Math.imul(seed >>> 0, 0x9e3779b1)) >>> 0;
+      h = Math.imul(h ^ (h >>> 16), 0x45d9f3b) >>> 0;
+      h = Math.imul(h ^ (h >>> 16), 0x45d9f3b) >>> 0;
+      h = (h ^ (h >>> 16)) >>> 0;
+      const half = vocabSize >> 1;
+      let slot = ((h % half) << 1) | parity;
+      if (slot === 1 || slot === 2 || slot === 4) {
+        slot = (slot + 6) % vocabSize;
+      }
+      return slot;
+    }
+
+    // Seed-coupled golden-ratio quasi-periodic subsequence selector:
+    // keeps the Collatz trajectory 100% deterministic while breaking shared-tail (40->20->10->5->16->8) monotony.
+    function selectPoeticIndices(seed, seq, loops, samplingMode) {
+      if (samplingMode !== "golden") {
+        const all = seq.map((_, i) => i);
+        return { indices: all, indexSet: new Set(all) };
+      }
+
+      const tailStart = findTailStart(seq, loops);
+      const picked = [];
+      if (tailStart <= 3) {
+        for (let i = 0; i < tailStart; i++) picked.push(i);
+      } else {
+        const phi = 0.6180339887498949;
+        const alpha = 0.7548776662466927;
+        const freq = phi + ((seed % 11) - 5) * 0.0314159265;
+        const baseKeep = tailStart <= 14 ? 0.70 : Math.max(0.40, 0.70 - (tailStart - 14) * 0.0026);
+        let peakIdx = 0;
+        let peakVal = seq[0];
+        for (let i = 1; i < tailStart; i++) {
+          if (seq[i] > peakVal) {
+            peakVal = seq[i];
+            peakIdx = i;
+          }
+        }
+        for (let i = 0; i < tailStart; i++) {
+          if (i === 0 || i === peakIdx) {
+            picked.push(i);
+            continue;
+          }
+          const distFromEnd = tailStart - 1 - i;
+          const tailFactor = tailStart > 10 && distFromEnd < 6 ? 0.62 : 1.0;
+          const phase = ((seed * alpha + i * freq) % 1 + 1) % 1;
+          if (phase < baseKeep * tailFactor) {
+            picked.push(i);
+          }
+        }
+      }
+      for (let i = tailStart; i < seq.length; i++) picked.push(i);
+      return { indices: picked, indexSet: new Set(picked) };
+    }
+
+    function buildPoemLines(seq, vocab, loops, lineBreak, selectedIndices, seed = state.seed, mode = state.samplingMode) {
+      const tokenIds = seq.map((x) => mapToSlot(x, seed, mode, vocab.length));
       const pieces = tokenIds.map((tid) => vocab[tid]);
+      const sel = selectedIndices || seq.map((_, i) => i);
+      const tailStart = findTailStart(seq, loops);
+      const bodySel = sel.filter((i) => i < tailStart);
+      const tailSel = sel.filter((i) => i >= tailStart);
 
       if (lineBreak === "none") {
         return {
           tokenIds,
-          bodyLines: [seq.map((x, idx) => ({ idx, x, tid: tokenIds[idx], tok: pieces[idx], isAttractor: false }))],
+          bodyLines: [sel.map((i) => ({ idx: i, x: seq[i], tid: tokenIds[i], tok: pieces[i], isAttractor: i >= tailStart }))],
           refrainLines: [],
         };
       }
 
-      const tailStart = findTailStart(seq, loops);
       const bodyLines = [];
       let buf = [];
 
-      for (let i = 0; i < tailStart; i++) {
+      for (let pos = 0; pos < bodySel.length; pos++) {
+        const i = bodySel[pos];
         const tok = pieces[i];
         const item = { idx: i, x: seq[i], tid: tokenIds[i], tok, isAttractor: false };
 
@@ -827,8 +908,13 @@
 
         let shouldBreak = false;
         if (lineBreak === "peak") {
-          const isPeak = i > 0 && i < tailStart - 1 && seq[i - 1] < seq[i] && seq[i] > seq[i + 1];
-          if ((isPeak && buf.length >= 2) || buf.length >= 8) {
+          const isOrigPeak = i > 0 && i < tailStart - 1 && seq[i - 1] < seq[i] && seq[i] > seq[i + 1];
+          const isSubPeak =
+            pos > 0 &&
+            pos < bodySel.length - 1 &&
+            seq[bodySel[pos - 1]] < seq[i] &&
+            seq[i] > seq[bodySel[pos + 1]];
+          if (((isOrigPeak || isSubPeak) && buf.length >= 2) || buf.length >= 7) {
             shouldBreak = true;
           }
         } else if (lineBreak === "fixed") {
@@ -843,10 +929,11 @@
       if (buf.length) bodyLines.push(buf);
 
       const refrainLines = [];
-      for (let i = tailStart; i < seq.length; i += 3) {
+      for (let k = 0; k < tailSel.length; k += 3) {
         const chunk = [];
-        for (let j = i; j < Math.min(i + 3, seq.length); j++) {
-          chunk.push({ idx: j, x: seq[j], tid: tokenIds[j], tok: pieces[j], isAttractor: true });
+        for (let j = k; j < Math.min(k + 3, tailSel.length); j++) {
+          const i = tailSel[j];
+          chunk.push({ idx: i, x: seq[i], tid: tokenIds[i], tok: pieces[i], isAttractor: true });
         }
         if (chunk.length) refrainLines.push(chunk);
       }
@@ -856,7 +943,15 @@
 
     function getPlainPoemText() {
       const vocab = getVocab();
-      const { bodyLines, refrainLines } = buildPoemLines(state.seq, vocab, state.loops, state.lineBreak);
+      const { bodyLines, refrainLines } = buildPoemLines(
+        state.seq,
+        vocab,
+        state.loops,
+        state.lineBreak,
+        state.selectedIndices,
+        state.seed,
+        state.samplingMode
+      );
       const bodyStr = bodyLines.map((line) => line.map((it) => it.tok).join("")).join("\n");
       const refStr = refrainLines.map((line) => line.map((it) => it.tok).join("")).join("\n");
       return bodyStr && refStr ? `${bodyStr}\n\n${refStr}` : bodyStr || refStr;
@@ -941,15 +1036,18 @@
 
       const seq = collatz(n, state.loops);
       const vocab = getVocab();
-      const tokenIds = seq.map((x) => x % vocab.length);
+      const { indices, indexSet } = selectPoeticIndices(n, seq, state.loops, state.samplingMode);
+      const tokenIds = seq.map((x) => mapToSlot(x, n, state.samplingMode, vocab.length));
       state.seq = seq;
       state.tokenIds = tokenIds;
+      state.selectedIndices = indices;
+      state.selectedSet = indexSet;
       state.activeStep = -1;
 
       const stepsToOne = seq.length - 3 * state.loops - 1;
       const peak = Math.max(...seq);
 
-      // Record newly discovered trace numbers, modulo slots, and tree edges
+      // Record newly discovered trace numbers, mapped slots, and tree edges
       const newNumbers = new Set();
       const newSlots = new Set();
       const baseSeq = seq.slice(0, stepsToOne + 1);
@@ -964,7 +1062,7 @@
           newNumbers.add(val);
         }
         if (inMainScroll && val >= 1 && val <= 256) state.mainNearStars.add(val);
-        const slot = val % 256;
+        const slot = tokenIds[i];
         if (!state.discoveredSlots.has(slot)) {
           newSlots.add(slot);
         }
@@ -1017,10 +1115,15 @@
       saveProgress();
 
       // Header & poem meta updates
+      const tailStart = findTailStart(seq, state.loops);
+      const bodyPlucked = indices.filter((i) => i < tailStart).length;
       document.getElementById("poem-title").textContent = `第 ${n} 笺`;
-      document.getElementById("poem-stats").textContent = `${stepsToOne} 渡归潮 · 峰抵 ${peak}`;
-      const evenCnt = seq.filter((x) => x % 2 === 0).length;
-      document.getElementById("parity-ratio").textContent = `沉 ${evenCnt} · 跃 ${seq.length - evenCnt}`;
+      document.getElementById("poem-stats").textContent =
+        state.samplingMode === "golden"
+          ? `${stepsToOne} 渡采 ${bodyPlucked} 韵 · 峰抵 ${peak}`
+          : `${stepsToOne} 渡归潮 · 峰抵 ${peak}`;
+      const evenCnt = indices.filter((i) => seq[i] % 2 === 0).length;
+      document.getElementById("parity-ratio").textContent = `沉 ${evenCnt} · 跃 ${indices.length - evenCnt}`;
 
       const badge = document.getElementById("new-badge");
       if (newNumbers.size > 0) {
@@ -1045,73 +1148,85 @@
         showToast(`诗境已启 · ${m.title}`, m.desc);
       }
 
-      // Render poem & animate
-      if (!animate || state.speedMs === 0) {
-        state.renderedCount = seq.length;
-        renderPoemDOM(seq.length);
-        drawViz();
-      } else {
-        state.renderedCount = 0;
-        renderPoemDOM(0);
-        drawViz();
-        playTimer = setInterval(() => {
-          state.renderedCount++;
-          const idx = state.renderedCount - 1;
-          const tailStart = findTailStart(state.seq, state.loops);
-          playChime(state.seq[idx], idx >= tailStart);
-          state.activeStep = idx;
-          renderPoemDOM(state.renderedCount);
-          updateInspector(idx);
-          drawViz();
-          if (state.renderedCount >= state.seq.length) {
-            clearInterval(playTimer);
-            playTimer = null;
-          }
-        }, state.speedMs);
-      }
+      startPlayback(animate);
     }
 
-    // Re-decode the EXACT same deterministic Collatz trace under a different scroll/lexicon
-    function redecodeCurrent(animate = false) {
-      if (!state.seq.length) return;
+    function startPlayback(animate) {
       if (playTimer) {
         clearInterval(playTimer);
         playTimer = null;
       }
+      const seq = state.seq;
+      const sel = state.selectedIndices;
+      if (!animate || state.speedMs === 0 || !sel.length) {
+        state.renderedCount = seq.length;
+        renderPoemDOM(seq.length);
+        drawViz();
+        return;
+      }
+      let cursor = 0;
+      state.renderedCount = 0;
+      renderPoemDOM(0);
+      drawViz();
+      const tailStart = findTailStart(seq, state.loops);
+      playTimer = setInterval(() => {
+        const idx = sel[cursor];
+        state.renderedCount = idx + 1;
+        playChime(seq[idx], idx >= tailStart);
+        state.activeStep = idx;
+        renderPoemDOM(state.renderedCount);
+        updateInspector(idx);
+        drawViz();
+        cursor++;
+        if (cursor >= sel.length) {
+          state.renderedCount = seq.length;
+          clearInterval(playTimer);
+          playTimer = null;
+          drawViz();
+        }
+      }, state.speedMs);
+    }
+
+    // Re-decode the EXACT same deterministic Collatz trace under a different scroll/lexicon or sampling mode
+    function redecodeCurrent(animate = false) {
+      if (!state.seq.length) return;
       syncEffectiveAttractor();
+      const vocab = getVocab();
+      const { indices, indexSet } = selectPoeticIndices(state.seed, state.seq, state.loops, state.samplingMode);
+      state.selectedIndices = indices;
+      state.selectedSet = indexSet;
+      state.tokenIds = state.seq.map((x) => mapToSlot(x, state.seed, state.samplingMode, vocab.length));
+
+      const stepsToOne = state.seq.length - 3 * state.loops - 1;
+      const peak = Math.max(...state.seq);
+      const tailStart = findTailStart(state.seq, state.loops);
+      const bodyPlucked = indices.filter((i) => i < tailStart).length;
+      document.getElementById("poem-stats").textContent =
+        state.samplingMode === "golden"
+          ? `${stepsToOne} 渡采 ${bodyPlucked} 韵 · 峰抵 ${peak}`
+          : `${stepsToOne} 渡归潮 · 峰抵 ${peak}`;
+      const evenCnt = indices.filter((i) => state.seq[i] % 2 === 0).length;
+      document.getElementById("parity-ratio").textContent = `沉 ${evenCnt} · 跃 ${indices.length - evenCnt}`;
+
       renderDictSelector();
       saveProgress();
       renderAtlas();
       updateGlobalCounters();
-      if (!animate || state.speedMs === 0) {
-        state.renderedCount = state.seq.length;
-        renderPoemDOM(state.seq.length);
-        updateInspector(state.activeStep);
-        drawViz();
-      } else {
-        state.renderedCount = 0;
-        renderPoemDOM(0);
-        drawViz();
-        playTimer = setInterval(() => {
-          state.renderedCount++;
-          const idx = state.renderedCount - 1;
-          const tailStart = findTailStart(state.seq, state.loops);
-          playChime(state.seq[idx], idx >= tailStart);
-          state.activeStep = idx;
-          renderPoemDOM(state.renderedCount);
-          updateInspector(idx);
-          drawViz();
-          if (state.renderedCount >= state.seq.length) {
-            clearInterval(playTimer);
-            playTimer = null;
-          }
-        }, state.speedMs);
-      }
+      startPlayback(animate);
+      updateInspector(state.activeStep);
     }
 
     function renderPoemDOM(limit) {
       const vocab = getVocab();
-      const { bodyLines, refrainLines } = buildPoemLines(state.seq, vocab, state.loops, state.lineBreak);
+      const { bodyLines, refrainLines } = buildPoemLines(
+        state.seq,
+        vocab,
+        state.loops,
+        state.lineBreak,
+        state.selectedIndices,
+        state.seed,
+        state.samplingMode
+      );
       const container = document.getElementById("poem-canvas");
       container.innerHTML = "";
 
@@ -1181,7 +1296,8 @@
       const tok = getVocab()[tid].replace("\n", "↵");
       const parity = x % 2 === 0 ? "偶沉 ÷2" : "奇跃 ×3+1";
       const next = stepIdx < state.seq.length - 1 ? ` → ${state.seq[stepIdx + 1]}` : "";
-      el.textContent = `第 ${stepIdx + 1} 渡 · 数 ${x}（${parity}${next}）· 第 ${tid} 韵「${tok}」`;
+      const pluckedTag = state.samplingMode === "golden" && !state.selectedSet.has(stepIdx) ? "（途经未入笺）" : "";
+      el.textContent = `第 ${stepIdx + 1} 渡 · 数 ${x}（${parity}${next}）· 第 ${tid} 韵「${tok}」${pluckedTag}`;
     }
 
     function renderTraceRibbon() {
@@ -1223,7 +1339,8 @@
 
         if (revealed) {
           count256++;
-          const tok = vocab[num % 256].replace("\n", "↵");
+          const slot = mapToSlot(num, 0, state.samplingMode, vocab.length);
+          const tok = vocab[slot].replace("\n", "↵");
           const isOdd = num % 2 === 1;
           cell.className =
             "group relative flex flex-col items-center justify-center py-1.5 px-1 rounded border text-center transition-colors cursor-pointer " +
@@ -1231,7 +1348,7 @@
             (isAttr
               ? "border-[var(--primary)] bg-[var(--primary)]/12 text-[var(--primary)]"
               : "border-[var(--border)] bg-[var(--background)]/65 hover:border-[var(--primary)] text-[var(--foreground)]");
-          cell.title = `数 ${num}（${isOdd ? "奇跃 ×3+1" : "偶沉 ÷2"}）→「${tok}」· 轻点另起一笺`;
+          cell.title = `数 ${num}（${isOdd ? "奇跃 ×3+1" : "偶沉 ÷2"}）· 第 ${slot} 韵「${tok}」· 轻点另起一笺`;
           cell.innerHTML =
             `<span class="mono-num text-xs leading-tight opacity-70">${num}</span>` +
             `<span class="poem-serif text-xs sm:text-sm leading-tight mt-0.5 font-medium truncate max-w-full" style="color: ${
@@ -1262,14 +1379,15 @@
         highList.innerHTML = `<span class="text-xs text-[var(--muted-foreground)]">试掷 27 或更深邃的奇数，星轨便会跃入云端。</span>`;
       } else {
         for (const num of highNums) {
-          const tok = vocab[num % 256].replace("\n", "↵");
+          const slot = mapToSlot(num, 0, state.samplingMode, vocab.length);
+          const tok = vocab[slot].replace("\n", "↵");
           const isOdd = num % 2 === 1;
           const chip = document.createElement("button");
           chip.type = "button";
           chip.className =
             "inline-flex items-center gap-1.5 px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)]/70 hover:border-[var(--primary)] text-xs transition-colors " +
             (state.latestNewNumbers.has(num) ? "cell-new" : "");
-          chip.title = `数 ${num} · 折返第 ${num % 256} 韵「${tok}」· 轻点另起一笺`;
+          chip.title = `数 ${num} · 散列第 ${slot} 韵「${tok}」· 轻点另起一笺`;
           chip.innerHTML =
             `<span class="mono-num text-[var(--muted-foreground)]">${num}</span>` +
             `<span class="poem-serif font-medium" style="color: ${isOdd ? "var(--chart-1)" : "var(--chart-2)"}">${tok}</span>`;
@@ -1442,11 +1560,11 @@
         ctx.stroke();
       }
 
-      // Draw nodes + annotate top peaks with their poetic tokens
+      // Draw nodes + annotate top plucked peaks with their decoded poetic tokens
       const vocab = getVocab();
       const peaks = [];
       for (let i = 1; i < Math.min(limit, tailStart) - 1; i++) {
-        if (seq[i - 1] < seq[i] && seq[i] > seq[i + 1]) {
+        if (seq[i - 1] < seq[i] && seq[i] > seq[i + 1] && state.selectedSet.has(i)) {
           peaks.push(wavePoints[i]);
         }
       }
@@ -1463,17 +1581,21 @@
         const p = wavePoints[i];
         const isActive = i === state.activeStep;
         const isAttr = i >= tailStart;
-        const radius = isActive ? 5.5 : isAttr ? 3 : seq.length > 70 ? 2.2 : 3.2;
+        const isPlucked = state.selectedSet.has(i);
+        const radius = isActive ? 5.5 : isAttr ? 3.2 : isPlucked ? (seq.length > 70 ? 2.7 : 3.4) : 1.5;
         ctx.beginPath();
         ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
         ctx.fillStyle = isAttr ? c.primary : p.v % 2 === 1 ? c.odd : c.even;
+        ctx.globalAlpha = isActive || isPlucked || isAttr ? 1 : 0.28;
         ctx.fill();
         if (isActive) {
+          ctx.globalAlpha = 1;
           ctx.lineWidth = 2;
           ctx.strokeStyle = c.fg;
           ctx.stroke();
         }
       }
+      ctx.globalAlpha = 1;
 
       // Peak labels (minimum 12px serif)
       ctx.font = '12px "Songti SC", "Noto Serif SC", Georgia, serif';
@@ -1481,7 +1603,8 @@
       ctx.textBaseline = "bottom";
       ctx.fillStyle = c.fg;
       for (const pk of labeledPeaks) {
-        const word = vocab[pk.v % 256].replace("\n", "↵");
+        const tid = state.tokenIds[pk.i];
+        const word = vocab[tid].replace("\n", "↵");
         ctx.fillText(word, pk.x, Math.max(16, pk.y - 7));
       }
 
@@ -1631,11 +1754,12 @@
         const seedP = proj(positions.get(state.seed));
         ctx.fillStyle = c.fg;
         ctx.textBaseline = "bottom";
-        ctx.fillText(`n=${state.seed}「${vocab[state.seed % 256]}」`, seedP.sx, Math.max(16, seedP.sy - 8));
+        const seedWord = vocab[mapToSlot(state.seed, state.seed, state.samplingMode, vocab.length)].replace("\n", "↵");
+        ctx.fillText(`n=${state.seed}「${seedWord}」`, seedP.sx, Math.max(16, seedP.sy - 8));
       }
 
       if (hoveredTreeNode) {
-        const tok = vocab[hoveredTreeNode.val % 256].replace("\n", "↵");
+        const tok = vocab[mapToSlot(hoveredTreeNode.val, 0, state.samplingMode, vocab.length)].replace("\n", "↵");
         document.getElementById("viz-overlay-caption").textContent =
           `星点 ${hoveredTreeNode.val} →「${tok}」· 轻点另起一笺`;
       } else {
@@ -1748,6 +1872,11 @@
         document.getElementById("settings-panel").classList.toggle("hidden");
       });
 
+      document.getElementById("sampling-select").addEventListener("change", (e) => {
+        state.samplingMode = e.target.value;
+        redecodeCurrent(false);
+      });
+
       document.getElementById("btn-apply-settings").addEventListener("click", () => {
         const rawAttr = document.getElementById("attractor-input").value.trim();
         const meta = getActiveDictMeta();
@@ -1760,6 +1889,7 @@
           }
         }
         syncEffectiveAttractor();
+        state.samplingMode = document.getElementById("sampling-select").value;
         state.lineBreak = document.getElementById("linebreak-select").value;
         state.speedMs = Number(document.getElementById("speed-select").value);
         castSeed(state.seed, true);
@@ -1782,6 +1912,8 @@
         state.sawDeceptiveCadence = false;
         state.customAttractorUsed = false;
         state.dictId = "eternal_night";
+        state.samplingMode = "golden";
+        document.getElementById("sampling-select").value = "golden";
         state.customAttractor = null;
         syncEffectiveAttractor();
         castSeed(6, true);
