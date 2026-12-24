@@ -89,12 +89,10 @@ def _imul32(a: int, b: int) -> int:
     return ((a & 0xFFFFFFFF) * (b & 0xFFFFFFFF)) & 0xFFFFFFFF
 
 
-def map_to_slot(x: int, seed: int = 0, sampling: str = "golden", vocab_size: int = 256) -> int:
-    """Parity-preserving slot mapping (avalanche mix for 'golden', plain modulo for 'full')."""
+def map_to_slot(x: int, seed: int = 0, vocab_size: int = 256) -> int:
+    """Parity-preserving avalanche integer mix with {1, 2, 4} locked to the attractor."""
     if x in (1, 2, 4):
         return x
-    if sampling == "full":
-        return x % vocab_size
     parity = x & 1
     lo = x & 0xFFFFFFFF
     hi = (x >> 32) & 0xFFFFFFFF
@@ -109,11 +107,8 @@ def map_to_slot(x: int, seed: int = 0, sampling: str = "golden", vocab_size: int
     return slot
 
 
-def select_poetic_indices(seed: int, seq: list[int], loops: int, sampling: str) -> list[int]:
+def select_poetic_indices(seed: int, seq: list[int], loops: int) -> list[int]:
     """Select deterministic seed-coupled subsequence to avoid shared Collatz tail monotony."""
-    if sampling != "golden":
-        return list(range(len(seq)))
-
     tail_start = _find_tail_start(seq, loops)
     picked: list[int] = []
     if tail_start <= 3:
@@ -145,12 +140,11 @@ def decode_custom(
     loops: int = 2,
     line_break: str = "peak",
     line_width: int = 6,
-    sampling: str = "golden",
 ) -> tuple[list[int], str]:
-    """Decode sequence with parity-preserving mapping, optional subsequence sampling, and line breaks."""
+    """Decode sequence with parity-preserving avalanche mix, golden-ratio subsequence, and line breaks."""
     size = len(vocab)
-    selected = select_poetic_indices(seed, seq, loops, sampling)
-    token_ids = [map_to_slot(seq[i], seed=seed, sampling=sampling, vocab_size=size) for i in selected]
+    selected = select_poetic_indices(seed, seq, loops)
+    token_ids = [map_to_slot(seq[i], seed=seed, vocab_size=size) for i in selected]
     pieces = [vocab[tid] for tid in token_ids]
 
     if line_break == "none":
@@ -235,7 +229,6 @@ def format_report(
     mode: str,
     vocab_size: int,
     loops: int,
-    sampling: str = "golden",
     show_polish_prompt: bool = False,
 ) -> str:
     """Format a readable CLI output block."""
@@ -243,10 +236,10 @@ def format_report(
     peak = max(seq)
     even_count = sum(1 for x in seq if x % 2 == 0)
     odd_count = len(seq) - even_count
-    map_label = "首数保奇偶散列 + 黄金分割采韵" if (mode == "custom" and sampling == "golden") else f"x % {vocab_size}"
+    map_label = "首数保奇偶散列 + 黄金分割采韵" if mode == "custom" else f"x % {vocab_size}"
 
     out = [
-        f"=== Collatz-to-Poetry | seed={seed} | mode={mode} | sampling={sampling} ===",
+        f"=== Collatz-to-Poetry | seed={seed} | mode={mode} ===",
         f"轨迹统计: 到达 1 共 {steps_to_one} 步 | 最高峰值 {peak} | "
         f"入诗 token 数 {len(token_ids)}（原轨迹 {len(seq)}，含 {loops} 轮 4-2-1 副歌） | 原轨迹偶/奇 = {even_count}/{odd_count}",
         "",
@@ -274,12 +267,6 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         choices=("custom", "tiktoken"),
         default="custom",
         help="Decoding mode: custom poetic vocab or tiktoken blind decoding (default: custom)",
-    )
-    parser.add_argument(
-        "--sampling",
-        choices=("golden", "full"),
-        default="golden",
-        help="Subsequence & mapping mode: golden (seed-coupled golden-ratio sieve + parity avalanche mix) or full (raw x %% vocab_size) (default: golden)",
     )
     parser.add_argument(
         "--vocab",
@@ -332,7 +319,6 @@ def main(argv: list[str] | None = None) -> None:
             loops=args.loops,
             line_break=args.line_break,
             line_width=args.line_width,
-            sampling=args.sampling,
         )
         vocab_size = len(vocab)
     else:
@@ -347,7 +333,6 @@ def main(argv: list[str] | None = None) -> None:
             mode=args.mode,
             vocab_size=vocab_size,
             loops=args.loops,
-            sampling=args.sampling,
             show_polish_prompt=args.polish_prompt,
         )
     )

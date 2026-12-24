@@ -157,14 +157,7 @@
       </div>
 
       <!-- Collapsible Settings Panel (Progressive Disclosure) -->
-      <div id="settings-panel" class="hidden pt-3 border-t border-[var(--card-border)] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
-        <label class="flex flex-col gap-1">
-          <span class="text-[var(--muted-foreground)]">采诗之法</span>
-          <select id="sampling-select" class="px-2.5 py-1.5 rounded bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)]">
-            <option value="golden" selected>首数采韵（破尾重）</option>
-            <option value="full">全轨尽录</option>
-          </select>
-        </label>
+      <div id="settings-panel" class="hidden pt-3 border-t border-[var(--card-border)] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
         <label class="flex flex-col gap-1">
           <span class="text-[var(--muted-foreground)]">4·2·1 归宿诗眼（逗号隔开，留空随卷）</span>
           <input
@@ -578,7 +571,6 @@
     const state = {
       seed: 6,
       loops: 2,
-      samplingMode: "golden", // "golden" (首数采韵) | "full" (全轨尽录)
       lineBreak: "peak",
       speedMs: 55,
       soundOn: false,
@@ -713,10 +705,6 @@
         if (typeof data.sawDeceptiveCadence === "boolean") state.sawDeceptiveCadence = data.sawDeceptiveCadence;
         if (typeof data.customAttractorUsed === "boolean") state.customAttractorUsed = data.customAttractorUsed;
         if (typeof data.randomDictSeed === "number") state.randomDictSeed = data.randomDictSeed;
-        if (data.samplingMode === "golden" || data.samplingMode === "full") {
-          state.samplingMode = data.samplingMode;
-          document.getElementById("sampling-select").value = data.samplingMode;
-        }
         if (typeof data.dictId === "string" && DICTIONARIES.some((d) => d.id === data.dictId && isDictUnlocked(d))) {
           state.dictId = data.dictId;
         } else {
@@ -749,7 +737,6 @@
           customAttractorUsed: state.customAttractorUsed,
           dictId: state.dictId,
           randomDictSeed: state.randomDictSeed,
-          samplingMode: state.samplingMode,
           customAttractor: state.customAttractor,
         };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
@@ -808,9 +795,8 @@
 
     // Parity-preserving avalanche integer mix:
     // locks {1, 2, 4} to the attractor refrain, preserves odd/even parity, and breaks rigid x % 256 periodicity.
-    function mapToSlot(x, seed = 0, mode = "golden", vocabSize = 256) {
+    function mapToSlot(x, seed = 0, vocabSize = 256) {
       if (x === 1 || x === 2 || x === 4) return x;
-      if (mode === "full") return x % vocabSize;
       const parity = x % 2 === 0 ? 0 : 1;
       const lo = x >>> 0;
       const hi = Math.floor(x / 4294967296) >>> 0;
@@ -828,12 +814,7 @@
 
     // Seed-coupled golden-ratio quasi-periodic subsequence selector:
     // keeps the Collatz trajectory 100% deterministic while breaking shared-tail (40->20->10->5->16->8) monotony.
-    function selectPoeticIndices(seed, seq, loops, samplingMode) {
-      if (samplingMode !== "golden") {
-        const all = seq.map((_, i) => i);
-        return { indices: all, indexSet: new Set(all) };
-      }
-
+    function selectPoeticIndices(seed, seq, loops) {
       const tailStart = findTailStart(seq, loops);
       const picked = [];
       if (tailStart <= 3) {
@@ -868,8 +849,8 @@
       return { indices: picked, indexSet: new Set(picked) };
     }
 
-    function buildPoemLines(seq, vocab, loops, lineBreak, selectedIndices, seed = state.seed, mode = state.samplingMode) {
-      const tokenIds = seq.map((x) => mapToSlot(x, seed, mode, vocab.length));
+    function buildPoemLines(seq, vocab, loops, lineBreak, selectedIndices, seed = state.seed) {
+      const tokenIds = seq.map((x) => mapToSlot(x, seed, vocab.length));
       const pieces = tokenIds.map((tid) => vocab[tid]);
       const sel = selectedIndices || seq.map((_, i) => i);
       const tailStart = findTailStart(seq, loops);
@@ -949,8 +930,7 @@
         state.loops,
         state.lineBreak,
         state.selectedIndices,
-        state.seed,
-        state.samplingMode
+        state.seed
       );
       const bodyStr = bodyLines.map((line) => line.map((it) => it.tok).join("")).join("\n");
       const refStr = refrainLines.map((line) => line.map((it) => it.tok).join("")).join("\n");
@@ -1036,8 +1016,8 @@
 
       const seq = collatz(n, state.loops);
       const vocab = getVocab();
-      const { indices, indexSet } = selectPoeticIndices(n, seq, state.loops, state.samplingMode);
-      const tokenIds = seq.map((x) => mapToSlot(x, n, state.samplingMode, vocab.length));
+      const { indices, indexSet } = selectPoeticIndices(n, seq, state.loops);
+      const tokenIds = seq.map((x) => mapToSlot(x, n, vocab.length));
       state.seq = seq;
       state.tokenIds = tokenIds;
       state.selectedIndices = indices;
@@ -1118,10 +1098,7 @@
       const tailStart = findTailStart(seq, state.loops);
       const bodyPlucked = indices.filter((i) => i < tailStart).length;
       document.getElementById("poem-title").textContent = `第 ${n} 笺`;
-      document.getElementById("poem-stats").textContent =
-        state.samplingMode === "golden"
-          ? `${stepsToOne} 渡采 ${bodyPlucked} 韵 · 峰抵 ${peak}`
-          : `${stepsToOne} 渡归潮 · 峰抵 ${peak}`;
+      document.getElementById("poem-stats").textContent = `${stepsToOne} 渡采 ${bodyPlucked} 韵 · 峰抵 ${peak}`;
       const evenCnt = indices.filter((i) => seq[i] % 2 === 0).length;
       document.getElementById("parity-ratio").textContent = `沉 ${evenCnt} · 跃 ${indices.length - evenCnt}`;
 
@@ -1187,24 +1164,21 @@
       }, state.speedMs);
     }
 
-    // Re-decode the EXACT same deterministic Collatz trace under a different scroll/lexicon or sampling mode
+    // Re-decode the EXACT same deterministic Collatz trace under a different scroll/lexicon
     function redecodeCurrent(animate = false) {
       if (!state.seq.length) return;
       syncEffectiveAttractor();
       const vocab = getVocab();
-      const { indices, indexSet } = selectPoeticIndices(state.seed, state.seq, state.loops, state.samplingMode);
+      const { indices, indexSet } = selectPoeticIndices(state.seed, state.seq, state.loops);
       state.selectedIndices = indices;
       state.selectedSet = indexSet;
-      state.tokenIds = state.seq.map((x) => mapToSlot(x, state.seed, state.samplingMode, vocab.length));
+      state.tokenIds = state.seq.map((x) => mapToSlot(x, state.seed, vocab.length));
 
       const stepsToOne = state.seq.length - 3 * state.loops - 1;
       const peak = Math.max(...state.seq);
       const tailStart = findTailStart(state.seq, state.loops);
       const bodyPlucked = indices.filter((i) => i < tailStart).length;
-      document.getElementById("poem-stats").textContent =
-        state.samplingMode === "golden"
-          ? `${stepsToOne} 渡采 ${bodyPlucked} 韵 · 峰抵 ${peak}`
-          : `${stepsToOne} 渡归潮 · 峰抵 ${peak}`;
+      document.getElementById("poem-stats").textContent = `${stepsToOne} 渡采 ${bodyPlucked} 韵 · 峰抵 ${peak}`;
       const evenCnt = indices.filter((i) => state.seq[i] % 2 === 0).length;
       document.getElementById("parity-ratio").textContent = `沉 ${evenCnt} · 跃 ${indices.length - evenCnt}`;
 
@@ -1224,8 +1198,7 @@
         state.loops,
         state.lineBreak,
         state.selectedIndices,
-        state.seed,
-        state.samplingMode
+        state.seed
       );
       const container = document.getElementById("poem-canvas");
       container.innerHTML = "";
@@ -1296,7 +1269,7 @@
       const tok = getVocab()[tid].replace("\n", "↵");
       const parity = x % 2 === 0 ? "偶沉 ÷2" : "奇跃 ×3+1";
       const next = stepIdx < state.seq.length - 1 ? ` → ${state.seq[stepIdx + 1]}` : "";
-      const pluckedTag = state.samplingMode === "golden" && !state.selectedSet.has(stepIdx) ? "（途经未入笺）" : "";
+      const pluckedTag = !state.selectedSet.has(stepIdx) ? "（途经未入笺）" : "";
       el.textContent = `第 ${stepIdx + 1} 渡 · 数 ${x}（${parity}${next}）· 第 ${tid} 韵「${tok}」${pluckedTag}`;
     }
 
@@ -1339,7 +1312,7 @@
 
         if (revealed) {
           count256++;
-          const slot = mapToSlot(num, 0, state.samplingMode, vocab.length);
+          const slot = mapToSlot(num, 0, vocab.length);
           const tok = vocab[slot].replace("\n", "↵");
           const isOdd = num % 2 === 1;
           cell.className =
@@ -1379,7 +1352,7 @@
         highList.innerHTML = `<span class="text-xs text-[var(--muted-foreground)]">试掷 27 或更深邃的奇数，星轨便会跃入云端。</span>`;
       } else {
         for (const num of highNums) {
-          const slot = mapToSlot(num, 0, state.samplingMode, vocab.length);
+          const slot = mapToSlot(num, 0, vocab.length);
           const tok = vocab[slot].replace("\n", "↵");
           const isOdd = num % 2 === 1;
           const chip = document.createElement("button");
@@ -1754,12 +1727,12 @@
         const seedP = proj(positions.get(state.seed));
         ctx.fillStyle = c.fg;
         ctx.textBaseline = "bottom";
-        const seedWord = vocab[mapToSlot(state.seed, state.seed, state.samplingMode, vocab.length)].replace("\n", "↵");
+        const seedWord = vocab[mapToSlot(state.seed, state.seed, vocab.length)].replace("\n", "↵");
         ctx.fillText(`n=${state.seed}「${seedWord}」`, seedP.sx, Math.max(16, seedP.sy - 8));
       }
 
       if (hoveredTreeNode) {
-        const tok = vocab[mapToSlot(hoveredTreeNode.val, 0, state.samplingMode, vocab.length)].replace("\n", "↵");
+        const tok = vocab[mapToSlot(hoveredTreeNode.val, 0, vocab.length)].replace("\n", "↵");
         document.getElementById("viz-overlay-caption").textContent =
           `星点 ${hoveredTreeNode.val} →「${tok}」· 轻点另起一笺`;
       } else {
@@ -1872,11 +1845,6 @@
         document.getElementById("settings-panel").classList.toggle("hidden");
       });
 
-      document.getElementById("sampling-select").addEventListener("change", (e) => {
-        state.samplingMode = e.target.value;
-        redecodeCurrent(false);
-      });
-
       document.getElementById("btn-apply-settings").addEventListener("click", () => {
         const rawAttr = document.getElementById("attractor-input").value.trim();
         const meta = getActiveDictMeta();
@@ -1889,7 +1857,6 @@
           }
         }
         syncEffectiveAttractor();
-        state.samplingMode = document.getElementById("sampling-select").value;
         state.lineBreak = document.getElementById("linebreak-select").value;
         state.speedMs = Number(document.getElementById("speed-select").value);
         castSeed(state.seed, true);
@@ -1912,8 +1879,6 @@
         state.sawDeceptiveCadence = false;
         state.customAttractorUsed = false;
         state.dictId = "eternal_night";
-        state.samplingMode = "golden";
-        document.getElementById("sampling-select").value = "golden";
         state.customAttractor = null;
         syncEffectiveAttractor();
         castSeed(6, true);
