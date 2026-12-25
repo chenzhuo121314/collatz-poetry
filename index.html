@@ -88,42 +88,139 @@
       outline: 1.5px solid color-mix(in srgb, var(--foreground) 35%, transparent);
       outline-offset: 2px;
     }
+    @keyframes introIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .intro-in {
+      animation: introIn 520ms ease-out both;
+    }
+    @keyframes stageIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .stage-in {
+      animation: stageIn 420ms ease-out both;
+    }
+    @keyframes orbitSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .orbit-spin {
+      transform-origin: 32px 32px;
+      animation: orbitSpin 9s linear infinite;
+    }
   </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
-  <div class="max-w-5xl mx-auto px-5 sm:px-8 py-6 sm:py-9 space-y-8">
 
-    <!-- Minimal Top Bar -->
+  <!-- Serene, Unmistakable Opening Entry (shown on fresh start / reset) -->
+  <div id="intro-stage" class="hidden min-h-[84vh] flex flex-col items-center justify-center px-6 py-12">
+    <div class="w-full max-w-sm flex flex-col items-center text-center space-y-8 intro-in">
+      <!-- Silent breathing orbit motif -->
+      <svg width="64" height="64" viewBox="0 0 64 64" fill="none" aria-hidden="true" class="opacity-85">
+        <circle cx="32" cy="32" r="22" stroke="var(--border)" stroke-width="1" stroke-dasharray="2 4" />
+        <g class="orbit-spin">
+          <circle cx="32" cy="10" r="7" fill="var(--primary)" opacity="0.16" />
+          <circle cx="32" cy="10" r="3.2" fill="var(--primary)" />
+          <circle cx="51" cy="43" r="2" fill="var(--chart-2)" opacity="0.55" />
+          <circle cx="13" cy="43" r="2" fill="var(--chart-2)" opacity="0.35" />
+        </g>
+      </svg>
+
+      <h1 class="serif text-4xl sm:text-5xl font-normal tracking-[0.28em] text-[var(--foreground)] pl-[0.28em] select-none">
+        角谷诗
+      </h1>
+
+      <form
+        id="intro-form"
+        class="w-full flex items-center gap-2 rounded-full bg-[var(--card)] border border-[var(--border)] shadow-sm pl-5 pr-1.5 py-1.5 focus-within:border-[var(--primary)] focus-within:ring-2 focus-within:ring-[var(--primary)]/15 transition-all"
+      >
+        <label for="intro-input" class="sr-only">输入任意正整数</label>
+        <input
+          id="intro-input"
+          type="number"
+          min="1"
+          max="999999999"
+          step="1"
+          placeholder="输入任意正整数"
+          class="flex-1 min-w-0 bg-transparent text-base sm:text-lg mono text-center text-[var(--foreground)] placeholder:text-[var(--muted-foreground)]/60 focus:outline-none"
+        />
+        <button
+          type="submit"
+          aria-label="起诗"
+          class="shrink-0 w-10 h-10 inline-flex items-center justify-center rounded-full bg-[var(--primary)] text-[var(--card)] hover:opacity-90 active:scale-95 transition-all cursor-pointer"
+        >
+          <svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 8h10M9 4l4 4-4 4" />
+          </svg>
+        </button>
+      </form>
+
+      <div class="flex items-center justify-center gap-2.5">
+        <button
+          type="button"
+          data-quick-seed="6"
+          class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm mono text-[var(--muted-foreground)] bg-[var(--card)]/70 border border-[var(--border)]/80 hover:text-[var(--foreground)] hover:border-[var(--foreground)]/35 transition-colors cursor-pointer"
+        >6</button>
+        <button
+          type="button"
+          data-quick-seed="27"
+          class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm mono text-[var(--muted-foreground)] bg-[var(--card)]/70 border border-[var(--border)]/80 hover:text-[var(--foreground)] hover:border-[var(--foreground)]/35 transition-colors cursor-pointer"
+        >27</button>
+        <button
+          id="btn-intro-random"
+          type="button"
+          class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm serif text-[var(--muted-foreground)] bg-[var(--card)]/70 border border-[var(--border)]/80 hover:text-[var(--foreground)] hover:border-[var(--foreground)]/35 transition-colors cursor-pointer inline-flex items-center gap-1.5"
+        >
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4">
+            <rect x="2.5" y="2.5" width="11" height="11" rx="2.5" />
+            <circle cx="6" cy="6" r="0.9" fill="currentColor" stroke="none" />
+            <circle cx="10" cy="10" r="0.9" fill="currentColor" stroke="none" />
+            <circle cx="8" cy="8" r="0.9" fill="currentColor" stroke="none" />
+          </svg>
+          随机
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Living Stage -->
+  <div id="app-stage" class="max-w-5xl mx-auto px-5 sm:px-8 py-6 sm:py-9 space-y-8">
+
+    <!-- Minimal Top Bar with Clear Tactile Entry -->
     <header class="flex flex-wrap items-center justify-between gap-4">
       <h1 class="serif text-xl sm:text-2xl font-normal tracking-[0.22em] text-[var(--foreground)] select-none">
         角谷诗
       </h1>
 
       <form id="seed-form" class="flex items-center gap-2">
-        <label for="seed-input" class="sr-only">输入一个正整数</label>
-        <input
-          id="seed-input"
-          type="number"
-          min="1"
-          max="999999999"
-          step="1"
-          placeholder="输入一个数"
-          class="w-32 sm:w-36 px-2 py-1 text-sm mono text-center bg-transparent border-b border-[var(--border)] text-[var(--foreground)] placeholder:text-[var(--muted-foreground)]/60 focus:outline-none focus:border-[var(--foreground)] transition-colors"
-        />
-        <button
-          type="submit"
-          aria-label="开始"
-          class="w-8 h-8 inline-flex items-center justify-center rounded-full text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--accent)] transition-colors"
-        >
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M3 8h10M9 4l4 4-4 4" />
-          </svg>
-        </button>
+        <div class="flex items-center rounded-full bg-[var(--card)] border border-[var(--border)] pl-3.5 pr-1 py-1 focus-within:border-[var(--primary)] focus-within:ring-2 focus-within:ring-[var(--primary)]/15 transition-all">
+          <label for="seed-input" class="sr-only">输入一个正整数</label>
+          <input
+            id="seed-input"
+            type="number"
+            min="1"
+            max="999999999"
+            step="1"
+            placeholder="输入一个数"
+            class="w-28 sm:w-32 text-sm mono text-center bg-transparent text-[var(--foreground)] placeholder:text-[var(--muted-foreground)]/60 focus:outline-none"
+          />
+          <button
+            type="submit"
+            aria-label="起诗"
+            class="w-7 h-7 inline-flex items-center justify-center rounded-full bg-[var(--primary)] text-[var(--card)] hover:opacity-90 active:scale-95 transition-all cursor-pointer"
+          >
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 8h10M9 4l4 4-4 4" />
+            </svg>
+          </button>
+        </div>
         <button
           id="btn-random"
           type="button"
           aria-label="随机一数"
-          class="w-8 h-8 inline-flex items-center justify-center rounded-full text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--accent)] transition-colors"
+          class="w-9 h-9 inline-flex items-center justify-center rounded-full bg-[var(--card)]/70 border border-[var(--border)]/80 text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:border-[var(--foreground)]/35 transition-colors cursor-pointer"
         >
           <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4">
             <rect x="2.5" y="2.5" width="11" height="11" rx="2.5" />
@@ -142,7 +239,7 @@
           id="btn-sound"
           type="button"
           aria-label="声音开关"
-          class="w-8 h-8 inline-flex items-center justify-center rounded-full text-[var(--muted-foreground)]/70 hover:text-[var(--foreground)] hover:bg-[var(--accent)] transition-colors"
+          class="w-8 h-8 inline-flex items-center justify-center rounded-full text-[var(--muted-foreground)]/70 hover:text-[var(--foreground)] hover:bg-[var(--accent)] transition-colors cursor-pointer"
         >
           <svg id="icon-sound-off" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
             <path d="M3 6.2h2.6L9 3.5v9L5.6 9.8H3V6.2z" />
@@ -1354,18 +1451,57 @@
         if (state.animating) finishFlightImmediately();
       });
 
-      document.getElementById("seed-form").addEventListener("submit", (e) => {
-        e.preventDefault();
-        castSeed(document.getElementById("seed-input").value);
-      });
-
-      document.getElementById("btn-random").addEventListener("click", () => {
+      function pickRandomSeed() {
         const pool = [];
         for (let i = 3; i <= 512; i++) {
           if (!state.exploredSeeds.has(i)) pool.push(i);
         }
-        const pick = pool.length ? pool[Math.floor(Math.random() * pool.length)] : Math.floor(Math.random() * 9999) + 3;
-        castSeed(pick);
+        return pool.length ? pool[Math.floor(Math.random() * pool.length)] : Math.floor(Math.random() * 9999) + 3;
+      }
+
+      function showIntro() {
+        document.getElementById("app-stage").classList.add("hidden");
+        const intro = document.getElementById("intro-stage");
+        intro.classList.remove("hidden");
+        const input = document.getElementById("intro-input");
+        input.value = "";
+        setTimeout(() => input.focus(), 60);
+      }
+
+      function enterStage(seed) {
+        document.getElementById("intro-stage").classList.add("hidden");
+        const app = document.getElementById("app-stage");
+        app.classList.remove("hidden");
+        app.classList.remove("stage-in");
+        void app.offsetWidth;
+        app.classList.add("stage-in");
+        castSeed(seed);
+      }
+
+      document.getElementById("intro-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const raw = document.getElementById("intro-input").value.trim();
+        enterStage(raw ? Number(raw) : 27);
+      });
+
+      document.querySelectorAll("[data-quick-seed]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          enterStage(Number(btn.dataset.quickSeed));
+        });
+      });
+
+      document.getElementById("btn-intro-random").addEventListener("click", () => {
+        enterStage(pickRandomSeed());
+      });
+
+      document.getElementById("seed-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const raw = document.getElementById("seed-input").value.trim();
+        castSeed(raw ? Number(raw) : pickRandomSeed());
+      });
+
+      document.getElementById("btn-random").addEventListener("click", () => {
+        castSeed(pickRandomSeed());
       });
 
       document.getElementById("btn-sound").addEventListener("click", () => {
@@ -1404,24 +1540,34 @@
         state.mainSeeds.clear();
         state.knownScrolls = new Set(["night"]);
         state.scrollId = "night";
+        state.animating = false;
+        state.seq = [];
+        state.baseSeq = [];
         renderSeals();
         refreshStarMatrix();
-        castSeed(6);
+        showIntro();
       });
 
       window.addEventListener("resize", () => {
         const rect = canvas.getBoundingClientRect();
+        if (rect.width < 10 || rect.height < 10) return;
         rebuildTreeLayout(rect.width, rect.height);
         computeWavePoints(rect.width, rect.height);
       });
+
+      return { showIntro, enterStage };
     }
 
     // Boot
     loadProgress();
     initStarMatrix();
     renderSeals();
-    wireEvents();
-    castSeed(state.exploredSeeds.size === 0 ? 6 : Array.from(state.exploredSeeds).pop());
+    const { showIntro } = wireEvents();
+    if (state.exploredSeeds.size === 0) {
+      showIntro();
+    } else {
+      castSeed(Array.from(state.exploredSeeds).pop());
+    }
     requestAnimationFrame(tick);
   </script>
 </body>
