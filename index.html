@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>角谷诗</title>
-  <meta name="description" content="输入一个数，看它飞过夜空，落成一首诗。" />
+  <meta name="description" content="奇数 ×3+1，偶数 ÷2 — 把数字轨迹译成诗。" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23b85d34'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-size='17' fill='%23fdfbf7' font-family='serif'%3E%E8%AF%97%3C/text%3E%3C/svg%3E" />
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
@@ -20,7 +20,7 @@
       border-radius: 3px;
       padding: 0 1px;
       cursor: pointer;
-      transition: background-color 180ms ease, opacity 320ms ease;
+      transition: background-color 180ms ease, opacity 300ms ease;
     }
     .word:hover,
     .word.active {
@@ -31,7 +31,7 @@
       to { opacity: 1; transform: translateY(0); }
     }
     .word-enter {
-      animation: wordIn 360ms ease-out both;
+      animation: wordIn 340ms ease-out both;
     }
     @keyframes starWake {
       0% { transform: scale(0.75); color: var(--primary); opacity: 1; }
@@ -39,15 +39,37 @@
       100% { transform: scale(1); }
     }
     .star-wake {
-      animation: starWake 720ms ease-out;
+      animation: starWake 700ms ease-out;
     }
     @keyframes sealBloom {
-      0% { opacity: 0; transform: scale(0.7); box-shadow: 0 0 0 0 color-mix(in srgb, var(--primary) 45%, transparent); }
-      60% { opacity: 1; transform: scale(1.06); box-shadow: 0 0 0 10px transparent; }
+      0% { opacity: 0; transform: scale(0.72); box-shadow: 0 0 0 0 color-mix(in srgb, var(--primary) 45%, transparent); }
+      60% { opacity: 1; transform: scale(1.08); box-shadow: 0 0 0 10px transparent; }
       100% { opacity: 1; transform: scale(1); box-shadow: 0 0 0 0 transparent; }
     }
     .seal-bloom {
       animation: sealBloom 900ms ease-out both;
+    }
+    @keyframes introIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .intro-in {
+      animation: introIn 520ms ease-out both;
+    }
+    @keyframes stageIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .stage-in {
+      animation: stageIn 420ms ease-out both;
+    }
+    @keyframes orbitSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .orbit-spin {
+      transform-origin: 32px 32px;
+      animation: orbitSpin 9s linear infinite;
     }
     .star-matrix {
       display: grid;
@@ -88,35 +110,17 @@
       outline: 1.5px solid color-mix(in srgb, var(--foreground) 35%, transparent);
       outline-offset: 2px;
     }
-    @keyframes introIn {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .intro-in {
-      animation: introIn 520ms ease-out both;
-    }
-    @keyframes stageIn {
-      from { opacity: 0; }
-      to { opacity: 1; }
-    }
-    .stage-in {
-      animation: stageIn 420ms ease-out both;
-    }
-    @keyframes orbitSpin {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
-    }
-    .orbit-spin {
-      transform-origin: 32px 32px;
-      animation: orbitSpin 9s linear infinite;
+    .pill-field:focus-within {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 16%, transparent);
     }
   </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
 
-  <!-- Serene, Unmistakable Opening Entry (shown on fresh start / reset) -->
-  <div id="intro-stage" class="hidden min-h-[84vh] flex flex-col items-center justify-center px-6 py-12">
-    <div class="w-full max-w-sm flex flex-col items-center text-center space-y-8 intro-in">
+  <!-- Serene, Unmistakable Opening Entry -->
+  <div id="intro-stage" class="hidden min-h-[86vh] flex flex-col items-center justify-center px-6 py-12">
+    <div class="w-full max-w-sm flex flex-col items-center text-center space-y-6 intro-in">
       <!-- Silent breathing orbit motif -->
       <svg width="64" height="64" viewBox="0 0 64 64" fill="none" aria-hidden="true" class="opacity-85">
         <circle cx="32" cy="32" r="22" stroke="var(--border)" stroke-width="1" stroke-dasharray="2 4" />
@@ -128,13 +132,18 @@
         </g>
       </svg>
 
-      <h1 class="serif text-4xl sm:text-5xl font-normal tracking-[0.28em] text-[var(--foreground)] pl-[0.28em] select-none">
-        角谷诗
-      </h1>
+      <div class="space-y-2.5">
+        <h1 class="serif text-4xl sm:text-5xl font-normal tracking-[0.28em] text-[var(--foreground)] pl-[0.28em] select-none">
+          角谷诗
+        </h1>
+        <p class="text-sm text-[var(--muted-foreground)] tracking-[0.04em]">
+          奇数 ×3+1，偶数 ÷2 — 把数字轨迹译成诗
+        </p>
+      </div>
 
       <form
         id="intro-form"
-        class="w-full flex items-center gap-2 rounded-full bg-[var(--card)] border border-[var(--border)] shadow-sm pl-5 pr-1.5 py-1.5 focus-within:border-[var(--primary)] focus-within:ring-2 focus-within:ring-[var(--primary)]/15 transition-all"
+        class="pill-field w-full flex items-center gap-2 rounded-full bg-[var(--card)] border border-[var(--border)] shadow-sm pl-5 pr-1.5 py-1.5 transition-all"
       >
         <label for="intro-input" class="sr-only">输入任意正整数</label>
         <input
@@ -157,12 +166,17 @@
         </button>
       </form>
 
-      <div class="flex items-center justify-center gap-2.5">
+      <div class="flex items-center justify-center gap-2">
         <button
           type="button"
           data-quick-seed="6"
           class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm mono text-[var(--muted-foreground)] bg-[var(--card)]/70 border border-[var(--border)]/80 hover:text-[var(--foreground)] hover:border-[var(--foreground)]/35 transition-colors cursor-pointer"
         >6</button>
+        <button
+          type="button"
+          data-quick-seed="19"
+          class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm mono text-[var(--muted-foreground)] bg-[var(--card)]/70 border border-[var(--border)]/80 hover:text-[var(--foreground)] hover:border-[var(--foreground)]/35 transition-colors cursor-pointer"
+        >19</button>
         <button
           type="button"
           data-quick-seed="27"
@@ -188,14 +202,19 @@
   <!-- Main Living Stage -->
   <div id="app-stage" class="max-w-5xl mx-auto px-5 sm:px-8 py-6 sm:py-9 space-y-8">
 
-    <!-- Minimal Top Bar with Clear Tactile Entry -->
-    <header class="flex flex-wrap items-center justify-between gap-4">
-      <h1 class="serif text-xl sm:text-2xl font-normal tracking-[0.22em] text-[var(--foreground)] select-none">
-        角谷诗
-      </h1>
+    <!-- Minimal Top Bar with Clear Tactile Entry & Quiet Discoverability -->
+    <header class="relative flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-baseline gap-3">
+        <h1 class="serif text-xl sm:text-2xl font-normal tracking-[0.22em] text-[var(--foreground)] select-none">
+          角谷诗
+        </h1>
+        <span class="hidden md:inline text-xs text-[var(--muted-foreground)]/75">
+          奇 ×3+1 · 偶 ÷2
+        </span>
+      </div>
 
       <form id="seed-form" class="flex items-center gap-2">
-        <div class="flex items-center rounded-full bg-[var(--card)] border border-[var(--border)] pl-3.5 pr-1 py-1 focus-within:border-[var(--primary)] focus-within:ring-2 focus-within:ring-[var(--primary)]/15 transition-all">
+        <div class="pill-field flex items-center rounded-full bg-[var(--card)] border border-[var(--border)] pl-3.5 pr-1 py-1 transition-all">
           <label for="seed-input" class="sr-only">输入一个正整数</label>
           <input
             id="seed-input"
@@ -220,6 +239,7 @@
           id="btn-random"
           type="button"
           aria-label="随机一数"
+          title="随机起诗"
           class="w-9 h-9 inline-flex items-center justify-center rounded-full bg-[var(--card)]/70 border border-[var(--border)]/80 text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:border-[var(--foreground)]/35 transition-colors cursor-pointer"
         >
           <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4">
@@ -231,15 +251,25 @@
         </button>
       </form>
 
-      <div class="flex items-center gap-2">
-        <!-- Silent Scroll Seals (hidden until unlocked through exploration) -->
+      <div class="relative flex items-center gap-1.5">
+        <!-- Scroll Seals (active + unlocked + one subtle ghosted next seal) -->
         <div id="seals-bar" class="flex items-center gap-1.5"></div>
 
+        <!-- Subtle Help Toggle -->
+        <button
+          id="btn-help"
+          type="button"
+          aria-label="说明"
+          aria-expanded="false"
+          class="w-8 h-8 inline-flex items-center justify-center rounded-full text-xs mono text-[var(--muted-foreground)]/75 hover:text-[var(--foreground)] hover:bg-[var(--accent)] transition-colors cursor-pointer"
+        >?</button>
+
+        <!-- Sound Toggle -->
         <button
           id="btn-sound"
           type="button"
           aria-label="声音开关"
-          class="w-8 h-8 inline-flex items-center justify-center rounded-full text-[var(--muted-foreground)]/70 hover:text-[var(--foreground)] hover:bg-[var(--accent)] transition-colors cursor-pointer"
+          class="w-8 h-8 inline-flex items-center justify-center rounded-full text-[var(--muted-foreground)]/75 hover:text-[var(--foreground)] hover:bg-[var(--accent)] transition-colors cursor-pointer"
         >
           <svg id="icon-sound-off" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
             <path d="M3 6.2h2.6L9 3.5v9L5.6 9.8H3V6.2z" />
@@ -250,6 +280,32 @@
             <path d="M11.5 5.6a3.5 3.5 0 0 1 0 4.8M13.3 3.8a6 6 0 0 1 0 8.4" />
           </svg>
         </button>
+
+        <!-- Next-Seal Unlock Hint Popover -->
+        <div
+          id="seal-hint"
+          class="hidden absolute right-0 top-11 z-30 w-64 rounded-lg bg-[var(--card)] border border-[var(--border)] shadow-md p-3.5 text-xs leading-relaxed text-[var(--foreground)] space-y-1"
+        ></div>
+
+        <!-- Calm Minimalist Rule Card (? Popover) -->
+        <div
+          id="help-popover"
+          class="hidden absolute right-0 top-11 z-30 w-80 max-w-[calc(100vw-2.5rem)] rounded-lg bg-[var(--card)] border border-[var(--border)] shadow-md p-4 text-xs leading-relaxed text-[var(--foreground)] space-y-2.5"
+        >
+          <div class="flex items-center justify-between">
+            <span class="serif text-sm tracking-[0.12em]">角谷规则</span>
+            <button id="btn-help-close" type="button" aria-label="关闭" class="w-6 h-6 inline-flex items-center justify-center rounded text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">×</button>
+          </div>
+          <p class="text-[var(--muted-foreground)]">
+            <strong class="font-medium text-[var(--foreground)]">1. 角谷变换：</strong>从任意正整数出发，奇数做 <span class="mono text-[var(--chart-1)]">×3+1</span>，偶数做 <span class="mono text-[var(--chart-2)]">÷2</span>，一路走下去。
+          </p>
+          <p class="text-[var(--muted-foreground)]">
+            <strong class="font-medium text-[var(--foreground)]">2. 数字成诗：</strong>每一步按余数对应主语、路径、副词与动词，自然连成完整诗句。过长的轨迹先写完本章，可点底栏继续往下走。
+          </p>
+          <p class="text-[var(--muted-foreground)]">
+            <strong class="font-medium text-[var(--foreground)]">3. 星图与词卷：</strong>下方点亮所有你走过的数；在主卷「夜」点亮更多 <span class="mono">1–256</span> 的数，会陆续解锁右上角的「词 / 海 / 星 / 乱」新词卷。
+          </p>
+        </div>
       </div>
     </header>
 
@@ -261,23 +317,23 @@
         <div class="relative w-full h-[360px] sm:h-[430px] rounded-lg bg-[var(--card)]/55 overflow-hidden">
           <canvas id="stage-canvas" class="w-full h-full block cursor-crosshair"></canvas>
 
-          <!-- Two silent minimal view icons -->
+          <!-- Two minimal view icons -->
           <div class="absolute top-3 right-3 flex items-center gap-1">
             <button
               id="btn-view-tree"
               type="button"
               aria-label="星树"
-              class="w-7 h-7 inline-flex items-center justify-center rounded-md text-xs serif transition-colors bg-[var(--background)]/80 text-[var(--foreground)]"
+              class="w-7 h-7 inline-flex items-center justify-center rounded-md text-xs serif transition-colors bg-[var(--background)]/80 text-[var(--foreground)] cursor-pointer"
             >树</button>
             <button
               id="btn-view-wave"
               type="button"
               aria-label="轨迹波"
-              class="w-7 h-7 inline-flex items-center justify-center rounded-md text-xs serif transition-colors text-[var(--muted-foreground)]/70 hover:text-[var(--foreground)]"
+              class="w-7 h-7 inline-flex items-center justify-center rounded-md text-xs serif transition-colors text-[var(--muted-foreground)]/70 hover:text-[var(--foreground)] cursor-pointer"
             >波</button>
           </div>
 
-          <!-- Bare whisper numeral on hover only -->
+          <!-- Whisper numeral on hover only -->
           <div
             id="canvas-whisper"
             class="pointer-events-none absolute left-3.5 bottom-3 text-xs mono text-[var(--muted-foreground)] opacity-0 transition-opacity duration-200"
@@ -290,20 +346,30 @@
         <div id="poem-scroll" class="flex-1 overflow-y-auto poem-scroll pr-3">
           <div
             id="poem-body"
-            class="serif text-lg sm:text-xl leading-[2.15] tracking-[0.14em] text-[var(--foreground)] select-text pb-4"
+            class="serif text-lg sm:text-xl leading-[2.05] tracking-[0.1em] text-[var(--foreground)] select-text pb-2"
           ></div>
         </div>
 
-        <div class="shrink-0 pt-2 flex items-center justify-between h-7">
-          <div
-            id="poem-whisper"
-            class="text-xs mono text-[var(--muted-foreground)]/75 transition-opacity duration-200 opacity-0"
-          ></div>
+        <div class="shrink-0 pt-2 flex items-center justify-between gap-2 min-h-[34px]">
+          <div class="flex items-center gap-2 min-w-0">
+            <div id="poem-continue-wrap" class="hidden">
+              <button
+                id="btn-continue"
+                type="button"
+                class="inline-flex items-center gap-1.5 text-xs mono px-3 py-1.5 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)]/85 hover:border-[var(--primary)] hover:text-[var(--primary)] transition-colors cursor-pointer"
+              ></button>
+            </div>
+            <div
+              id="poem-whisper"
+              class="text-xs mono text-[var(--muted-foreground)]/80 transition-opacity duration-200 opacity-0 truncate"
+            ></div>
+          </div>
           <button
             id="btn-copy"
             type="button"
             aria-label="复制"
-            class="w-7 h-7 inline-flex items-center justify-center rounded-md text-[var(--muted-foreground)] opacity-0 group-hover:opacity-70 hover:!opacity-100 hover:bg-[var(--accent)] transition-opacity"
+            title="复制诗句"
+            class="shrink-0 w-7 h-7 inline-flex items-center justify-center rounded-md text-[var(--muted-foreground)] opacity-0 group-hover:opacity-70 hover:!opacity-100 hover:bg-[var(--accent)] transition-opacity cursor-pointer"
           >
             <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
               <rect x="5.5" y="5.5" width="8" height="8" rx="1.5" />
@@ -314,21 +380,34 @@
       </section>
     </main>
 
-    <!-- Silent Fog-of-War Star Field (The Sole Achievement Table) -->
-    <section class="pt-4 border-t border-[var(--border)]/50 space-y-4">
+    <!-- Quiet Fog-of-War Star Field (The Sole Discovery Table) -->
+    <section class="pt-4 border-t border-[var(--border)]/50 space-y-3.5">
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
+        <div class="flex items-center gap-2.5">
+          <span class="serif tracking-[0.08em]">走过的数</span>
+          <span id="matrix-count" class="mono text-[var(--foreground)]/75">0 / 256</span>
+        </div>
+        <span class="text-[var(--muted-foreground)]/70">点击任意已点亮的数字，可从它起诗</span>
+      </div>
       <div id="star-matrix" class="star-matrix"></div>
       <div id="high-field" class="flex flex-wrap gap-x-3 gap-y-1.5 min-h-[20px]"></div>
     </section>
 
     <!-- Discreet Footer -->
-    <footer class="flex items-center justify-end pt-2">
+    <footer class="flex items-center justify-end pt-1">
       <button
         id="btn-reset"
         type="button"
-        class="text-xs text-[var(--muted-foreground)]/35 hover:text-[var(--muted-foreground)] transition-colors"
+        class="text-xs text-[var(--muted-foreground)]/45 hover:text-[var(--muted-foreground)] transition-colors cursor-pointer"
       >重置</button>
     </footer>
   </div>
+
+  <!-- Quiet Unlock Toast -->
+  <div
+    id="unlock-toast"
+    class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-40 rounded-full bg-[var(--card)] border border-[var(--primary)]/45 shadow-md px-4 py-2 text-xs text-[var(--foreground)] flex items-center gap-2.5 cursor-pointer"
+  ></div>
 
   <script>
     // Standalone browser fallback only when host theme variables are absent
@@ -365,80 +444,86 @@
       }
     })();
 
-    // Plain, humble 256-token vocabularies (strictly parity-split; 4-2-1 locked to refrain)
-    const V_NIGHT = ["无声", "你", "爱", "光", "我", "碎", "夜", "梦", "回", "星光", "月光", "却", "沉", "火", "轻", "裂", "落", "醉", "杯", "火焰", "在", "但", "水", "星", "，", "破", "夜色", "醒", "流", "火花", "慢", "仍", "晚风", "日", "酒", "撞", "和", "想", "月", "流星", "细雨", "偏", "散", "天", "静", "跳", "茶", "念", "向", "落日", "风", "竟", "薄雾", "红", "睡", "跑", "深", "望", "纸", "黎明", "像", "忽", "雨", "金", "轻轻", "飞", "水面", "盼", "停", "黄昏", "远", "又", "……", "热", "信", "升", "的", "寻", "雾", "大风", "灯火", "再", "低", "亮", "凉", "涌", "字", "找", "了", "大雨", "雪", "还", "屋檐", "明", "垂", "翻", "冷", "问", "书", "浪花", "里", "总", "云", "闪", "影子", "吹", "等", "答", "清", "心跳", "钟", "曾", "下", "照", "海", "摇", "回声", "笑", "靠", "名字", "，", "正", "白", "烧", "伞", "转", "中", "哭", "长夜", "记得", "河", "要", "尽头", "燃", "浮", "绕", "蓝", "泪", "衣", "醒来", "也", "愿", "岸", "烫", "远方", "织", "淌", "吻", "灰", "看见", "把", "敢", "山", "沸", "黑夜", "写", "漫", "抱", "暗", "听说", "无", "别", "林", "晴", "白雪", "画", "融", "牵", "——", "春天", "旧", "谁", "树", "昼", "小路", "唱", "退", "握", "淡", "秋天", "叶", "何", "湖边", "早", "忘", "喊", "空", "碰", "花", "冬天", "白鹤", "怎", "听", "晚", "软", "叫", "草", "怕", "梨花", "夏天", "看", "哪", "暖", "新", "沙", "追", "旧梦", "痛", "藏", "故乡", "细", "只", "石", "真", "时间", "逃", "，", "疼", "走", "失眠", "路", "独", "人间", "满", "留", "穿", "街", "怪", "今夜", "知音", "歇", "都", "巷", "高", "永远", "越", "归", "惜", "桥", "千年", "\n", "快", "船", "起", "灯", "迷", "窗", "急", "门", "开", "影", "乱", "烟", "傻", "尘", "疯"];
-    const V_CI = ["无言", "忘", "莫", "醉", "君", "破", "江", "红", "晚", "剑气", "烟雨", "却", "泊", "醒", "清", "碎", "落", "金", "酒", "烈马", "于", "但", "山", "狂", "，", "裂", "孤舟", "翠", "歇", "折柳", "寒", "仍", "小雨", "痴", "茶", "断", "与", "碧", "烟", "孤雁", "青衫", "偏", "垂", "叹", "冷", "折", "琴", "烈", "向", "烽火", "柳", "竟", "栏杆", "吟", "低", "惊", "疏", "浓", "笛", "醉卧", "如", "忽", "桥", "啸", "小舟", "飞", "梧桐", "艳", "流", "破晓", "淡", "骤", "……", "歌", "箫", "跃", "之", "明", "舟", "沧海", "残月", "犹", "沉", "舞", "素", "腾", "棋", "亮", "已", "狂歌", "荷", "直", "古道", "笑", "散", "卷", "静", "耀", "墨", "飞霜", "里", "总", "竹", "哭", "远山", "涌", "隐", "热", "幽", "残阳", "纸", "终", "下", "泪", "松", "翻", "渔火", "暖", "眠", "星斗", "，", "曾", "深", "恨", "灯", "摇", "中", "苦", "寒江", "断肠", "梅", "正", "冷露", "惜", "倚", "荡", "远", "涩", "伞", "春风", "似", "欲", "兰", "念", "画船", "击", "望", "甜", "微", "红豆", "又", "愿", "菊", "忆", "玉笛", "鸣", "听", "满", "轻", "琵琶", "无", "敢", "霜", "寻", "碧水", "响", "饮", "尽", "——", "塞北", "缓", "休", "雪", "找", "秋风", "照", "写", "遍", "残", "江南", "露", "谁", "寒鸦", "问", "寄", "映", "旧", "千", "溪", "故人", "深院", "何", "留", "唤", "孤", "燃", "亭", "万", "斜阳", "千里", "归", "怎", "空", "别", "楼", "烧", "长亭", "重", "渡", "浮生", "寂", "唯", "帘", "离", "小楼", "透", "，", "长", "栖", "少年", "窗", "岂", "流水", "逢", "消", "穿", "檐", "苍", "白云", "天涯", "停", "还", "苔", "遇", "明月", "越", "看", "青", "沙", "大雪", "\n", "相", "岸", "起", "云", "新", "月", "思", "水", "扬", "风", "真", "雨", "急", "夜", "快"];
-    const V_SEA = ["安静", "听", "在", "燃", "我", "跃", "光", "梦", "沉睡", "脉冲", "电流", "却", "落", "烧", "微", "升", "下潜", "颤", "钟", "火花", "于", "但", "电", "亮", "，", "涌", "信号", "迷", "沉", "闪电", "轻", "仍", "低频", "闪", "门", "冲", "与", "狂", "波", "雷雨", "画面", "偏", "流", "照", "慢", "破", "塔", "念", "向", "霓虹", "线", "竟", "蓝光", "明", "停", "裂", "静", "望", "舱", "唤醒", "像", "忽", "点", "爆", "回音", "碎", "玻璃", "寻", "泊", "共振", "深", "骤", "……", "沸", "盒", "撞", "的", "找", "网", "裂缝", "雨夜", "犹", "隐", "烫", "远", "穿", "键", "问", "了", "心跳", "镜", "直", "海面", "红", "浮", "越", "凉", "答", "碟", "双月", "里", "总", "屏", "金", "地铁", "飞", "读", "泪", "寒", "知音", "琴", "终", "下", "雷", "窗", "跑", "车站", "吻", "写", "失眠", "，", "曾", "素", "火", "杯", "跳", "中", "抱", "深海", "极夜", "桥", "正", "钟表", "焰", "存", "翻", "淡", "握", "信", "破晓", "似", "要", "港", "热", "指针", "卷", "等", "痛", "缓", "黎明", "把", "别", "街", "烈", "磁带", "转", "映", "怕", "低", "星光", "无", "何", "雨", "震", "轨道", "切", "悬", "敢", "——", "大风", "暗", "谁", "雾", "响", "冷风", "刻", "坠", "愿", "虚", "海浪", "云", "独", "灯塔", "鸣", "散", "织", "软", "急", "海", "航线", "长街", "唯", "融", "叫", "旧", "画", "影", "快", "走廊", "远航", "退", "只", "残", "喊", "尘", "触", "房间", "高", "降", "回响", "平", "又", "银", "唱", "窗口", "唤", "，", "满", "滑", "名字", "蓝", "还", "余光", "笑", "归", "追", "灰", "真", "倒影", "记得", "走", "再", "黑", "哭", "浪声", "逃", "睡", "假", "冷", "千年", "\n", "醒", "霜", "开", "空", "疯", "零", "活", "水", "亮起", "夜", "傻", "船", "碎了", "灯", "热了"];
-    const V_STAR = ["虚空", "尘", "归", "燃", "星", "跃", "月", "梦", "沉", "新星", "星尘", "却", "流", "烧", "轻", "升", "落", "醒", "舟", "耀斑", "在", "但", "云", "炽", "，", "涌", "暗流", "狂", "散", "引力", "慢", "仍", "星轨", "烈", "帆", "翻", "和", "念", "雾", "日冕", "潮汐", "偏", "泊", "焰", "凉", "卷", "钟", "寻", "向", "流星", "霜", "竟", "陨石", "火", "停", "破", "素", "找", "灯", "撞击", "像", "忽", "雪", "光", "静海", "裂", "极光", "追", "悬", "奇点", "柔", "骤", "……", "亮", "镜", "碎", "的", "逃", "冰", "恒星", "光年", "犹", "浮", "耀", "淡", "撞", "塔", "唤", "了", "星河", "沙", "直", "冰环", "闪", "坠", "飞", "缓", "唱", "门", "破晓", "里", "总", "石", "照", "余晖", "跑", "隐", "笑", "微", "极昼", "桥", "终", "下", "明", "海", "跳", "微尘", "哭", "睡", "双星", "，", "曾", "细", "红", "信", "起", "中", "泪", "深空", "星火", "潮", "正", "月海", "金", "歇", "扬", "旧", "吻", "碑", "长风", "似", "要", "风", "热", "薄霜", "荡", "垂", "抱", "残", "潮涌", "把", "别", "夜", "沸", "沉睡", "转", "漫", "碰", "半", "心跳", "而", "何", "影", "烫", "长夜", "穿", "融", "怕", "——", "千年", "无", "谁", "环", "日", "微光", "越", "退", "痛", "低", "落日", "谷", "独", "倒影", "昼", "忘", "撕", "平", "迷", "岸", "黎明", "回声", "唯", "听", "霞", "软", "射", "银", "乱", "尽头", "黄昏", "望", "满", "暖", "晴", "蓝", "鸣", "银河", "敢", "绕", "风暴", "小", "又", "灰", "早", "星云", "震", "，", "愿", "凝", "大雪", "暗", "还", "黑夜", "新", "降", "轰", "白", "问", "远方", "醒来", "藏", "再", "清", "真", "时间", "吹", "走", "答", "寒", "看见", "\n", "高", "冷", "摇", "静", "喊", "深", "快", "远", "开", "空", "叫", "水", "燃尽", "天", "亮起"];
+    // Mod-8 Grammatical 256-token Vocabularies (plain, clear, zero duplicates)
+    // Odd -> Subject (127), 0 mod 8 -> Spatial/Path (32), 4 mod 8 -> Adverb (31), 2 mod 4 (and x==8) -> Verb (63), 4/2/1 -> Refrain
+    const V_NIGHT = ["在夜里", "你", "爱", "月光", "我", "晚风", "落下来", "细雨", "在山间", "灯火", "亮起来", "白雪", "轻轻", "微光", "吹过去", "夜风", "在水面", "星光", "散开了", "云朵", "慢慢", "海浪", "停下来", "河水", "在灯下", "雾气", "睡着了", "晨光", "悄悄", "夕阳", "走远了", "余晖", "在远处", "晚霞", "化开了", "夜色", "静静", "春风", "照进来", "秋风", "在梦里", "冬雪", "响起来", "夏夜", "缓缓", "秋雨", "飘过来", "春雨", "在黄昏", "冷雨", "沉下去", "暖风", "微微", "山风", "变暖了", "海风", "在黎明", "大雪", "变凉了", "薄雾", "渐渐", "晨雾", "慢下来", "彩虹", "从远方", "流星", "淡下去", "灯影", "深深", "水波", "留下来", "浪花", "从天边", "露珠", "醒过来", "冰霜", "淡淡", "烟火", "回来了", "炉火", "向远方", "烛光", "发着光", "星河", "默默", "月色", "闪烁着", "日光", "向海边", "天光", "摇晃着", "暮色", "忽然", "霞光", "流动着", "萤火", "一路上", "微风", "漂浮着", "清风", "终于", "凉风", "涌动着", "落叶", "一整夜", "花瓣", "靠近了", "梨花", "依然", "雪花", "远离了", "雨滴", "这一刻", "雨丝", "低语着", "雨点", "一直", "水汽", "回响着", "茶香", "在窗边", "花香", "等待着", "草香", "再次", "树影", "呼吸着", "花影", "穿过云", "云影", "安静了", "人影", "又一次", "影子", "明亮了", "背影", "穿过林", "涟漪", "暗下来", "波光", "一点点", "银光", "暖起来", "飞鸟", "穿过巷", "白鹤", "凉下来", "蝴蝶", "一遍遍", "纸船", "柔软了", "白帆", "穿过雾", "炊烟", "轻盈了", "轻烟", "不知不觉", "薄烟", "退远了", "尘埃", "沿着河", "沙粒", "走近了", "钟声", "安静地", "歌声", "融化了", "琴声", "沿着岸", "雨声", "熄灭了", "风声", "温柔地", "水声", "点亮了", "潮声", "越过山", "蝉鸣", "经过这里", "鸟鸣", "无声地", "回声", "落在肩头", "脚步", "越过海", "呼吸", "照亮窗台", "心跳", "远远地", "笑声", "飘进梦里", "泪水", "顺着水", "旧梦", "沉入海底", "梦境", "低低地", "心事", "归于安静", "往事", "贴着地", "记忆", "消失不见", "秘密", "独自", "名字", "变成微光", "眼神", "绕过桥", "时间", "泛起涟漪", "岁月", "几乎", "季节", "漫过来", "黄昏", "拂过树", "黎明", "退去了", "清晨", "仿佛", "午后", "留下余温", "傍晚", "经过灯", "午夜", "印在水面", "长夜", "似乎", "微凉", "静下来", "余温", "靠近窗", "晴空", "隐入夜色", "夜空", "正巧", "潮水", "浮出水面", "溪水", "漫过街", "泉水", "染上微红", "霜花", "轻轻地", "星火", "透出微光", "火光", "流过石", "流光", "落回人间", "秋色", "慢慢地", "春色", "柔下来", "烟雨"];
+    const V_CI = ["在江边", "忘", "莫", "明月", "君", "清风", "落下来", "烟雨", "在山间", "渔火", "亮起来", "残雪", "轻轻", "竹影", "吹过去", "疏星", "在檐下", "白云", "散开了", "江水", "缓缓", "溪流", "停驻了", "茶烟", "在灯下", "暮钟", "入梦了", "春风", "悄悄", "微雨", "行远了", "轻雾", "在云端", "晓光", "消融了", "斜阳", "静静", "晚照", "照进来", "红霞", "在梦中", "夜色", "响起来", "秋风", "微微", "枫叶", "飘过来", "寒梅", "在黄昏", "落花", "沉下去", "梨花", "渐渐", "白鹭", "暖起来", "归雁", "在破晓", "轻蝶", "微凉了", "流萤", "深深", "清露", "慢下来", "白霜", "自远山", "炊烟", "淡下去", "炉香", "淡淡", "红烛", "留下来", "银河", "自天涯", "新月", "醒过来", "朝霞", "默默", "红尘", "归来了", "灯影", "向江南", "碧波", "生微光", "山岚", "悠悠", "松风", "闪烁着", "细沙", "向沧海", "桐叶", "轻摇着", "桃花", "忽然", "孤舟", "流淌着", "渔歌", "一路上", "寒鸦", "浮动着", "残月", "终于", "远帆", "蔓延着", "琴音", "一整夜", "笛声", "走近了", "箫声", "犹自", "雨声", "渐远了", "风声", "此时节", "涛声", "低吟着", "蝉声", "长久", "莺啼", "轻歌着", "流年", "在窗前", "光阴", "等候着", "四季", "再次", "黄昏", "舒展着", "破晓", "过画桥", "清晨", "沉静了", "薄暮", "又一度", "三更", "明朗了", "长夜", "穿过云", "旧梦", "暗下来", "往事", "一点点", "相思", "柔和了", "芳名", "穿过烟", "眉眼", "清冽了", "笑语", "一遍遍", "清泪", "轻盈了", "暖风", "穿过林", "寒雨", "退去了", "大雪", "不觉间", "轻烟", "相逢了", "长虹", "沿溪水", "流星", "别离了", "月华", "安然", "星辉", "化作烟", "霜华", "沿江岸", "岚气", "熄灭了", "梅香", "温柔", "荷香", "点亮了", "桂香", "越青山", "酒香", "过此间", "墨香", "无声", "水汽", "落肩头", "云影", "渡寒江", "花影", "照小楼", "松影", "远远", "月影", "入梦来", "雁影", "随流水", "帆影", "沉江底", "波影", "低低", "晓雾", "归寂静", "暮云", "贴碧波", "秋水", "渺无踪", "春水", "独自", "江潮", "化微光", "松涛", "绕小桥", "竹韵", "起涟漪", "秋声", "恰似", "夜雨", "久回响", "春雨", "拂垂柳", "霜雪", "随水去", "飞花", "宛如", "柳絮", "留余香", "青烟", "映孤灯", "紫烟", "印江心", "微澜", "仿佛", "清辉", "漫过来", "素月", "倚栏杆", "孤灯", "入画来", "寒星", "正逢", "晓星", "出云端", "暮色", "漫青阶", "秋色", "染微红", "春色", "轻声", "晚风", "透清光", "江风", "流石上", "清波", "落人间", "余韵", "漫漫", "心事", "照无眠", "归舟"];
+    const V_SEA = ["在海边", "听", "在", "海风", "我", "潮汐", "拍上岸", "浪花", "在深海", "白浪", "亮起来", "潮声", "轻轻", "海水", "吹过去", "海雾", "在港口", "暗流", "散开了", "暖流", "慢慢", "泡沫", "停下来", "水雾", "在船头", "盐味", "睡着了", "白帆", "悄悄", "帆影", "漂远了", "海鸥", "在雨夜", "海鸟", "融化了", "鲸歌", "静静", "月色", "照进来", "星光", "在灯下", "蓝光", "响起来", "霓虹", "缓缓", "微光", "涌过来", "余光", "在雾里", "灯影", "沉下去", "灯火", "微微", "灯光", "变暖了", "信号", "在窗前", "电波", "变凉了", "频率", "渐渐", "脉冲", "慢下来", "汽笛", "从远海", "雾笛", "淡下去", "回音", "深深", "钟声", "留下来", "歌声", "从天边", "雨声", "醒过来", "风声", "淡淡", "浪声", "回来了", "水流", "向灯塔", "脚步", "发着光", "呼吸", "默默", "心跳", "闪烁着", "雨夜", "向深海", "雷雨", "摇晃着", "闪电", "忽然", "云层", "流动着", "晚霞", "一路上", "破晓", "漂浮着", "黎明", "终于", "黄昏", "起伏着", "日落", "一整夜", "午夜", "靠近了", "极夜", "依然", "长夜", "远离了", "夜色", "这一刻", "寒风", "低语着", "微风", "一直", "大风", "轻唱着", "细雨", "在岸边", "暴雨", "等待着", "倒影", "再次", "波光", "呼吸着", "涟漪", "穿过雾", "星河", "安静了", "双月", "又一次", "流星", "明亮了", "烟火", "穿过雨", "火花", "暗下来", "纸船", "一点点", "孤舟", "暖起来", "旧歌", "穿过桥", "旋律", "凉下来", "杂音", "一遍遍", "低语", "柔软了", "秘密", "穿过夜", "往事", "轻盈了", "梦境", "不知不觉", "记忆", "退潮了", "时间", "沿着岸", "季节", "涨潮了", "名字", "安静地", "背影", "化作雾", "影子", "沿着堤", "眼神", "熄灭了", "泪水", "温柔地", "热气", "点亮了", "茶香", "越过海", "咸风", "经过这里", "水汽", "无声地", "云影", "落在甲板", "月光", "越过岛", "晨光", "照亮海面", "天光", "远远地", "暮色", "飘进梦里", "晴空", "顺着潮", "海光", "沉入海底", "磷光", "低低地", "银光", "归于安静", "冷光", "贴着水", "暖光", "消失不见", "雾气", "独自", "霜气", "变成微光", "雨滴", "绕过礁", "雨丝", "泛起白浪", "浪涌", "几乎", "海潮", "回响着", "退潮", "拂过帆", "涨潮", "退去了", "风浪", "仿佛", "急雨", "留下盐味", "飞沫", "经过港", "星火", "印在水面", "火光", "似乎", "流光", "穿过长夜", "光斑", "靠近船", "水纹", "隐入海雾", "航迹", "正巧", "尾波", "浮出海面", "余温", "漫过沙", "心事", "染上暮色", "思念", "轻轻地", "远音", "透出蓝光", "长风", "流过石", "海雨", "靠了岸", "夜风", "稳稳地", "夜雾", "静下来", "微澜"];
+    const V_STAR = ["在星空", "尘", "归", "星辰", "星", "银河", "落下来", "流星", "在旷野", "极光", "亮起来", "星云", "轻轻", "恒星", "吹过去", "行星", "在云端", "彗星", "散开了", "光年", "慢慢", "微尘", "停下来", "引力", "在山巅", "星环", "睡着了", "白霜", "悄悄", "暗流", "飞远了", "潮汐", "在夜空", "余晖", "化开了", "长风", "静静", "夜空", "照进来", "星河", "在梦里", "孤星", "响起来", "双星", "缓缓", "新星", "飘过来", "日冕", "在黎明", "耀斑", "沉下去", "月光", "微微", "日光", "变暖了", "晨星", "在黄昏", "晚霞", "变凉了", "暮色", "渐渐", "黎明", "慢下来", "极昼", "从深空", "极夜", "淡下去", "午夜", "深深", "长夜", "留下来", "时间", "从天边", "光阴", "醒过来", "回声", "淡淡", "脉冲", "回来了", "风声", "向银河", "钟声", "发着光", "脚步", "默默", "呼吸", "闪烁着", "心跳", "向远方", "影子", "旋转着", "灯火", "忽然", "篝火", "流动着", "火光", "一路上", "萤火", "漂浮着", "露水", "终于", "雪花", "舒展着", "雨滴", "一整夜", "云海", "靠近了", "薄雾", "依然", "星火", "远离了", "微光", "这一刻", "星光", "低语着", "月色", "一直", "银光", "轻唱着", "冷光", "在轨上", "天光", "等待着", "流光", "再次", "霞光", "呼吸着", "晨光", "穿过云", "云影", "安静了", "水波", "又一次", "倒影", "明亮了", "火焰", "穿过林", "烛光", "暗下来", "春风", "一点点", "秋风", "暖起来", "冬雪", "穿过光", "夏夜", "凉下来", "晚风", "一遍遍", "山风", "柔和了", "寒风", "穿过夜", "暖风", "清澈了", "白云", "不知不觉", "彩虹", "退远了", "云朵", "沿着河", "飞鸟", "走近了", "白鹤", "安静地", "野花", "燃尽了", "沙粒", "沿着轨", "溪水", "熄灭了", "浪花", "温柔地", "冰霜", "点亮了", "寒雾", "越过山", "山岚", "经过这里", "松风", "无声地", "松涛", "落在山顶", "旧梦", "越过海", "记忆", "照亮旷野", "秘密", "远远地", "往事", "飘进梦里", "故事", "顺着风", "歌声", "沉入深空", "琴声", "低低地", "名字", "归于安静", "心事", "贴着雪", "思念", "消失不见", "尘埃", "独自", "光晕", "变成星尘", "星芒", "绕过星", "月晕", "泛起微光", "星雾", "几乎", "星流", "回响着", "星影", "拂过草", "天风", "退去了", "朔风", "仿佛", "清风", "留下轨迹", "夜风", "经过月", "晓风", "印在天幕", "暮云", "似乎", "流云", "划过夜空", "浮云", "靠近光", "寒露", "隐入星云", "霜雪", "正巧", "飞雪", "升上天空", "细雪", "漫过原", "细雨", "染上银光", "微雨", "轻轻地", "雷声", "透出微光", "电光", "流过沙", "余温", "落回大地", "晴光", "缓缓地", "秋色", "静下来", "夜色"];
 
     const SCROLLS = [
-      { id: "night", mark: "夜", unlockNear: 0, unlockSeeds: 0, attractor: ["我", "爱", "你"], tokens: V_NIGHT },
-      { id: "ci", mark: "词", unlockNear: 60, unlockSeeds: 6, attractor: ["君", "莫", "忘"], tokens: V_CI },
-      { id: "sea", mark: "海", unlockNear: 100, unlockSeeds: 12, attractor: ["我", "在", "听"], tokens: V_SEA },
-      { id: "star", mark: "星", unlockNear: 140, unlockSeeds: 22, attractor: ["星", "归", "尘"], tokens: V_STAR },
-      { id: "random", mark: "乱", unlockNear: 180, unlockSeeds: 35, attractor: ["梦", "归", "夜"], tokens: null },
+      { id: "night", mark: "夜", title: "日常夜色", unlockNear: 0, unlockSeeds: 0, attractor: ["我", "爱", "你"], tokens: V_NIGHT },
+      { id: "ci", mark: "词", title: "浅近清词", unlockNear: 25, unlockSeeds: 3, attractor: ["君", "莫", "忘"], tokens: V_CI },
+      { id: "sea", mark: "海", title: "海夜灯塔", unlockNear: 55, unlockSeeds: 6, attractor: ["我", "在", "听"], tokens: V_SEA },
+      { id: "star", mark: "星", title: "星空旷野", unlockNear: 90, unlockSeeds: 10, attractor: ["星", "归", "尘"], tokens: V_STAR },
+      { id: "random", mark: "乱", title: "随机混卷", unlockNear: 130, unlockSeeds: 15, attractor: ["梦", "归", "夜"], tokens: null },
     ];
 
-    const PUNCT_SLOTS = new Set([24, 72, 120, 168, 216, 240]);
-    const PUNCT_TOKENS = new Set(["，", "。", "；", "……", "——", "、"]);
-    const STORAGE_KEY = "collatz_poetry_minimal_v2";
+    const STORAGE_KEY = "collatz_poetry_v5";
+    const MAX_CHAPTER_STEPS = 28;
 
-    function mulberry32(seed) {
-      let a = seed >>> 0;
-      return () => {
-        a |= 0;
-        a = (a + 0x6d2b79f5) | 0;
-        let t = Math.imul(a ^ (a >>> 15), 1 | a);
-        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-      };
-    }
+    const state = {
+      seed: 19,
+      loops: 2,
+      view: "tree",
+      scrollId: "night",
+      randomSalt: 1,
+      randomVocab: null,
+      soundOn: false,
+      seq: [],
+      baseSeq: [],
+      reached: true,
+      nextNum: null,
+      // Discovery state
+      discovered: new Set(),
+      edges: new Map(),
+      exploredSeeds: new Set(),
+      mainNear: new Set(),
+      mainSeeds: new Set(),
+      knownScrolls: new Set(["night"]),
+      // Live animation state
+      animating: false,
+      flightStep: 0,
+      revealedIdx: -1,
+      ripples: [],
+      hoverStep: -1,
+      hoverNum: null,
+    };
 
-    function buildRandomVocab(seed) {
-      const rng = mulberry32(seed || 2026);
-      const evenSet = new Set();
-      const oddSet = new Set();
-      for (const src of [V_NIGHT, V_CI, V_SEA, V_STAR]) {
-        for (let i = 0; i < 256; i++) {
-          if (PUNCT_SLOTS.has(i)) continue;
-          if (i % 2 === 0) evenSet.add(src[i]);
-          else oddSet.add(src[i]);
-        }
-      }
-      const shuffle = (arr) => {
-        const out = arr.slice();
-        for (let i = out.length - 1; i > 0; i--) {
-          const j = Math.floor(rng() * (i + 1));
-          [out[i], out[j]] = [out[j], out[i]];
-        }
-        return out;
-      };
-      const ev = shuffle(Array.from(evenSet));
-      const od = shuffle(Array.from(oddSet));
-      const out = new Array(256);
-      let ei = 0, oi = 0;
-      for (let i = 0; i < 256; i++) {
-        out[i] = PUNCT_SLOTS.has(i) ? V_NIGHT[i] : i % 2 === 0 ? ev[ei++] : od[oi++];
-      }
-      out[4] = "梦"; out[2] = "归"; out[1] = "夜";
-      return out;
-    }
+    let audioCtx = null;
+    let treeLayout = { positions: new Map(), edges: [], scale: 1, cx: 0, cy: 0 };
+    let wavePoints = [];
+    let lastFrameTime = 0;
+    let orbitPhase = 0;
+    let toastTimer = null;
+    let sealHintPinned = false;
 
-    // Core deterministic math (quietly running beneath the surface)
-    function collatz(n, loops = 2) {
+    // Full consecutive Collatz chapter (no subsampling; stops cleanly at a clause boundary if > maxSteps)
+    function collatzChapter(n, loops = 2, maxSteps = MAX_CHAPTER_STEPS) {
       const seq = [n];
       let x = n;
-      let guard = 0;
-      while (x !== 1 && guard < 2000) {
+      while (x !== 1) {
         x = x % 2 === 0 ? x / 2 : 3 * x + 1;
         seq.push(x);
-        guard++;
+        if (maxSteps > 0 && seq.length - 1 >= maxSteps) {
+          if (x % 4 === 2 || seq.length - 1 >= maxSteps + 10) break;
+        }
       }
-      for (let i = 0; i < loops; i++) seq.push(4, 2, 1);
-      return seq;
+      const reached = seq[seq.length - 1] === 1;
+      const baseSeq = seq.slice();
+      const nextNum = reached ? null : (x % 2 === 0 ? x / 2 : 3 * x + 1);
+      if (reached) {
+        for (let k = 0; k < loops; k++) seq.push(4, 2, 1);
+      }
+      return { seq, baseSeq, reached, nextNum };
     }
 
-    function findTailStart(seq, loops) {
+    function nextCollatz(x) {
+      return x % 2 === 0 ? x / 2 : 3 * x + 1;
+    }
+
+    function findTailStart(seq, loops, reached) {
+      if (!reached) return seq.length;
       const tailLen = loops * 3;
       const first = seq.length - tailLen - 3;
       if (first >= 0 && seq[first] === 4 && seq[first + 1] === 2 && seq[first + 2] === 1) {
@@ -447,167 +532,161 @@
       return seq.length - tailLen;
     }
 
-    function mapToSlot(x, seed = 0, vocabSize = 256) {
-      if (x === 1 || x === 2 || x === 4) return x;
-      const parity = x % 2 === 0 ? 0 : 1;
+    // 32-bit avalanche mix matching translate.py
+    function avalanche(x, seed) {
       const lo = x >>> 0;
       const hi = Math.floor(x / 4294967296) >>> 0;
       let h = (lo ^ Math.imul(hi, 0x85ebca6b) ^ Math.imul(seed >>> 0, 0x9e3779b1)) >>> 0;
-      h = Math.imul(h ^ (h >>> 16), 0x45d9f3b) >>> 0;
-      h = Math.imul(h ^ (h >>> 16), 0x45d9f3b) >>> 0;
-      h = (h ^ (h >>> 16)) >>> 0;
-      let slot = ((h % (vocabSize >> 1)) << 1) | parity;
-      if (slot === 1 || slot === 2 || slot === 4) slot = (slot + 6) % vocabSize;
-      return slot;
+      h = Math.imul(h ^ (h >>> 16), 0x85ebca6b) >>> 0;
+      h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35) >>> 0;
+      return (h ^ (h >>> 16)) >>> 0;
     }
 
-    function selectPoeticIndices(seed, seq, loops) {
-      const tailStart = findTailStart(seq, loops);
-      const picked = [];
-      if (tailStart <= 3) {
-        for (let i = 0; i < tailStart; i++) picked.push(i);
-      } else {
-        const phi = 0.6180339887498949;
-        const alpha = 0.7548776662466927;
-        const freq = phi + ((seed % 11) - 5) * 0.0314159265;
-        const baseKeep = tailStart <= 14 ? 0.70 : Math.max(0.40, 0.70 - (tailStart - 14) * 0.0026);
-        let peakIdx = 0;
-        for (let i = 1; i < tailStart; i++) {
-          if (seq[i] > seq[peakIdx]) peakIdx = i;
+    // Mod-8 grammar-preserving slot mapping with anti-consecutive-repeat and {1, 2, 4} locked
+    function mapToSlot(x, seed = 0, prevByRole = null) {
+      if (x === 1 || x === 2 || x === 4) return x;
+      const h = avalanche(x, seed);
+      if (x % 2 === 1) {
+        let idx = h % 127;
+        if (prevByRole) {
+          if (idx === prevByRole.odd) idx = (idx + 17) % 127;
+          prevByRole.odd = idx;
         }
-        for (let i = 0; i < tailStart; i++) {
-          if (i === 0 || i === peakIdx) {
-            picked.push(i);
-            continue;
+        return 3 + idx * 2;
+      }
+      if (x % 4 === 2 || x === 8) {
+        let idx = h % 63;
+        if (prevByRole) {
+          if (idx === prevByRole.mod2) idx = (idx + 11) % 63;
+          prevByRole.mod2 = idx;
+        }
+        return 6 + idx * 4;
+      }
+      if (x % 8 === 4) {
+        let idx = h % 31;
+        if (prevByRole) {
+          if (idx === prevByRole.mod4) idx = (idx + 7) % 31;
+          prevByRole.mod4 = idx;
+        }
+        return 12 + idx * 8;
+      }
+      let idx = h % 32;
+      if (prevByRole) {
+        if (idx === prevByRole.mod0) idx = (idx + 5) % 32;
+        prevByRole.mod0 = idx;
+      }
+      return idx * 8;
+    }
+
+    // Grammar-preserving shuffle across all 4 dictionaries for the "乱" scroll
+    function buildRandomVocab(salt) {
+      let s = (salt * 1664525 + 1013904223) >>> 0;
+      const rand = () => {
+        s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
+        return s / 4294967296;
+      };
+      const shuffle = (arr) => {
+        const a = arr.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(rand() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      };
+      const pickPool = (filterFn, count) => {
+        const set = new Set();
+        for (const base of [V_NIGHT, V_CI, V_SEA, V_STAR]) {
+          for (let i = 0; i < 256; i++) {
+            if (i === 1 || i === 2 || i === 4) continue;
+            if (filterFn(i)) set.add(base[i]);
           }
-          const dist = tailStart - 1 - i;
-          const taper = tailStart > 10 && dist < 6 ? 0.62 : 1.0;
-          const phase = ((seed * alpha + i * freq) % 1 + 1) % 1;
-          if (phase < baseKeep * taper) picked.push(i);
         }
+        return shuffle(Array.from(set)).slice(0, count);
+      };
+      const odd = pickPool((i) => i % 2 === 1, 127);
+      const mod2 = pickPool((i) => i % 4 === 2, 63);
+      const mod4 = pickPool((i) => i % 8 === 4, 31);
+      const mod0 = pickPool((i) => i % 8 === 0, 32);
+
+      const tokens = new Array(256).fill("");
+      const refrains = [["梦", "归", "夜"], ["风", "吹", "来"], ["灯", "还", "亮"], ["水", "流", "远"], ["星", "落", "下"]];
+      const ref = refrains[salt % refrains.length];
+      tokens[4] = ref[0];
+      tokens[2] = ref[1];
+      tokens[1] = ref[2];
+
+      let oi = 0, m2 = 0, m4 = 0, m0 = 0;
+      for (let i = 0; i < 256; i++) {
+        if (i === 1 || i === 2 || i === 4) continue;
+        if (i % 2 === 1) tokens[i] = odd[oi++];
+        else if (i % 4 === 2) tokens[i] = mod2[m2++];
+        else if (i % 8 === 4) tokens[i] = mod4[m4++];
+        else tokens[i] = mod0[m0++];
       }
-      for (let i = tailStart; i < seq.length; i++) picked.push(i);
-      return { indices: picked, indexSet: new Set(picked) };
+      return tokens;
     }
 
-    function buildPoemLines(seq, vocab, loops, selectedIndices, seed) {
-      const tokenIds = seq.map((x) => mapToSlot(x, seed, vocab.length));
-      const pieces = tokenIds.map((tid) => vocab[tid]);
-      const tailStart = findTailStart(seq, loops);
-      const bodySel = selectedIndices.filter((i) => i < tailStart);
-      const tailSel = selectedIndices.filter((i) => i >= tailStart);
-
-      const bodyLines = [];
-      let buf = [];
-      for (let pos = 0; pos < bodySel.length; pos++) {
-        const i = bodySel[pos];
-        const tok = pieces[i];
-        const item = { idx: i, x: seq[i], tid: tokenIds[i], tok };
-        if (tok === "\n") {
-          if (buf.length) { bodyLines.push(buf); buf = []; }
-          continue;
-        }
-        if (buf.length === 0 && PUNCT_TOKENS.has(tok) && bodyLines.length > 0) {
-          bodyLines[bodyLines.length - 1].push(item);
-          continue;
-        }
-        buf.push(item);
-        const isOrigPeak = i > 0 && i < tailStart - 1 && seq[i - 1] < seq[i] && seq[i] > seq[i + 1];
-        const isSubPeak = pos > 0 && pos < bodySel.length - 1 && seq[bodySel[pos - 1]] < seq[i] && seq[i] > seq[bodySel[pos + 1]];
-        if (((isOrigPeak || isSubPeak) && buf.length >= 2) || buf.length >= 7) {
-          bodyLines.push(buf);
-          buf = [];
-        }
-      }
-      if (buf.length) bodyLines.push(buf);
-
-      const refrainLines = [];
-      for (let k = 0; k < tailSel.length; k += 3) {
-        const chunk = [];
-        for (let j = k; j < Math.min(k + 3, tailSel.length); j++) {
-          const i = tailSel[j];
-          chunk.push({ idx: i, x: seq[i], tid: tokenIds[i], tok: pieces[i] });
-        }
-        if (chunk.length) refrainLines.push(chunk);
-      }
-      return { tokenIds, bodyLines, refrainLines };
-    }
-
-    // Application state
-    const state = {
-      seed: 6,
-      loops: 2,
-      view: "tree", // "tree" | "wave"
-      soundOn: false,
-      scrollId: "night",
-      randomSeed: 2026,
-      seq: [],
-      baseSeq: [],
-      tokenIds: [],
-      selectedIndices: [],
-      selectedSet: new Set(),
-      // Live flight animation state
-      animating: false,
-      flightStep: 0, // float index along seq
-      revealedIdx: -1, // highest seq index reached so far
-      ripples: [], // { x, y, r, maxR, alpha, color }
-      hoverStep: -1,
-      hoverNum: null,
-      // Persistent player sky
-      discovered: new Set(),
-      edges: new Map(), // child -> parent
-      exploredSeeds: new Set(),
-      mainNear: new Set(),
-      mainSeeds: new Set(),
-      knownScrolls: new Set(["night"]),
-    };
-
-    let audioCtx = null;
-    let cachedRandVocab = null;
-    let cachedRandSeed = null;
-    let lastFrameTime = 0;
-    let orbitPhase = 0;
-    let matrixCells = new Map();
-    let treeLayout = { positions: new Map(), edges: [], scale: 1, cx: 0, cy: 0 };
-    let wavePoints = [];
-    let highEls = new Map();
-
-    function getScrollMeta() {
-      return SCROLLS.find((s) => s.id === state.scrollId) || SCROLLS[0];
-    }
-
-    function isScrollUnlocked(s) {
-      return state.mainNear.size >= s.unlockNear && state.mainSeeds.size >= s.unlockSeeds;
+    function getScroll(id) {
+      return SCROLLS.find((s) => s.id === id) || SCROLLS[0];
     }
 
     function getVocab() {
-      const m = getScrollMeta();
-      if (m.id === "random") {
-        if (cachedRandSeed !== state.randomSeed || !cachedRandVocab) {
-          cachedRandVocab = buildRandomVocab(state.randomSeed);
-          cachedRandSeed = state.randomSeed;
-        }
-        return cachedRandVocab;
+      const sc = getScroll(state.scrollId);
+      if (sc.id === "random") {
+        if (!state.randomVocab) state.randomVocab = buildRandomVocab(state.randomSalt);
+        return state.randomVocab;
       }
-      return m.tokens;
+      return sc.tokens;
     }
 
+    function isScrollUnlocked(sc) {
+      return state.mainNear.size >= sc.unlockNear && state.mainSeeds.size >= sc.unlockSeeds;
+    }
+
+    function getNextLockedScroll() {
+      return SCROLLS.find((s) => !isScrollUnlocked(s)) || null;
+    }
+
+    // Soft pentatonic chime
+    const SCALE = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33, 659.25];
+    function playChime(val, isRefrain) {
+      if (!state.soundOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        const freq = isRefrain
+          ? (val === 4 ? 392.0 : val === 2 ? 329.63 : 261.63)
+          : SCALE[Math.min(SCALE.length - 1, Math.floor(Math.log2(val + 1) * 0.9))];
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now);
+        const peak = val % 2 === 1 ? 0.05 : 0.032;
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(peak, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + (isRefrain ? 0.6 : 0.34));
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.65);
+      } catch (_) {}
+    }
+
+    // Persistence
     function loadProgress() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return;
         const d = JSON.parse(raw);
-        if (Array.isArray(d.discovered)) state.discovered = new Set(d.discovered);
-        if (Array.isArray(d.edges)) state.edges = new Map(d.edges);
-        if (Array.isArray(d.exploredSeeds)) state.exploredSeeds = new Set(d.exploredSeeds);
-        if (Array.isArray(d.mainNear)) state.mainNear = new Set(d.mainNear);
-        if (Array.isArray(d.mainSeeds)) state.mainSeeds = new Set(d.mainSeeds);
-        if (typeof d.randomSeed === "number") state.randomSeed = d.randomSeed;
-        state.knownScrolls = new Set(["night"]);
-        for (const s of SCROLLS) {
-          if (isScrollUnlocked(s)) state.knownScrolls.add(s.id);
-        }
-        if (typeof d.scrollId === "string" && SCROLLS.some((s) => s.id === d.scrollId && isScrollUnlocked(s))) {
+        if (Array.isArray(d.discovered)) d.discovered.forEach((n) => state.discovered.add(n));
+        if (Array.isArray(d.edges)) d.edges.forEach(([a, b]) => state.edges.set(a, b));
+        if (Array.isArray(d.exploredSeeds)) d.exploredSeeds.forEach((n) => state.exploredSeeds.add(n));
+        if (Array.isArray(d.mainNear)) d.mainNear.forEach((n) => state.mainNear.add(n));
+        if (Array.isArray(d.mainSeeds)) d.mainSeeds.forEach((n) => state.mainSeeds.add(n));
+        if (Array.isArray(d.knownScrolls)) state.knownScrolls = new Set(d.knownScrolls);
+        if (typeof d.randomSalt === "number") state.randomSalt = d.randomSalt;
+        if (typeof d.scrollId === "string" && isScrollUnlocked(getScroll(d.scrollId))) {
           state.scrollId = d.scrollId;
         }
       } catch (_) {}
@@ -615,165 +694,63 @@
 
     function saveProgress() {
       try {
+        const edgesArr = Array.from(state.edges.entries()).slice(-1800);
+        const discArr = Array.from(state.discovered).sort((a, b) => a - b).slice(0, 2600);
         localStorage.setItem(
           STORAGE_KEY,
           JSON.stringify({
-            discovered: Array.from(state.discovered),
-            edges: Array.from(state.edges.entries()).slice(-2000),
-            exploredSeeds: Array.from(state.exploredSeeds),
+            discovered: discArr,
+            edges: edgesArr,
+            exploredSeeds: Array.from(state.exploredSeeds).slice(-500),
             mainNear: Array.from(state.mainNear),
-            mainSeeds: Array.from(state.mainSeeds),
+            mainSeeds: Array.from(state.mainSeeds).slice(-500),
+            knownScrolls: Array.from(state.knownScrolls),
             scrollId: state.scrollId,
-            randomSeed: state.randomSeed,
+            randomSalt: state.randomSalt,
           })
         );
       } catch (_) {}
     }
 
-    // Subtle pentatonic chime (optional)
-    function playChime(x, isPlucked, isAttractor) {
-      if (!state.soundOn) return;
-      try {
-        if (!audioCtx) {
-          const AC = window.AudioContext || window.webkitAudioContext;
-          if (!AC) return;
-          audioCtx = new AC();
+    // Build full consecutive clause lines (no subsampling, anti-repeat, soft spatial comma)
+    function buildPoemLines(seq, vocab, loops, reached, seed) {
+      const tailStart = findTailStart(seq, loops, reached);
+      const prevByRole = {};
+      const bodyLines = [];
+      let buf = [];
+      let prevWasMod0 = false;
+      for (let i = 0; i < tailStart; i++) {
+        const x = seq[i];
+        const tid = mapToSlot(x, seed, prevByRole);
+        const tok = vocab[tid] || "";
+        const isMod0 = x % 8 === 0 && x !== 8;
+        const prefixComma = buf.length > 0 && isMod0 && prevWasMod0;
+        buf.push({ idx: i, x, tid, tok, prefixComma });
+        prevWasMod0 = isMod0;
+        if (x % 4 === 2 || x === 8) {
+          bodyLines.push(buf);
+          buf = [];
+          prevWasMod0 = false;
         }
-        if (audioCtx.state === "suspended") audioCtx.resume();
-        const scale = [293.66, 329.63, 369.99, 440.0, 493.88, 587.33, 659.25, 739.99, 880.0];
-        const idx = isAttractor
-          ? x === 4 ? 5 : x === 2 ? 3 : 0
-          : Math.min(scale.length - 1, Math.max(0, Math.floor(Math.log2(x + 1))));
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = x % 2 === 1 ? "triangle" : "sine";
-        osc.frequency.setValueAtTime(scale[idx], audioCtx.currentTime);
-        const peakGain = isPlucked ? 0.045 : 0.015;
-        gain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(peakGain, audioCtx.currentTime + 0.012);
-        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + (isPlucked ? 0.34 : 0.14));
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + 0.36);
-      } catch (_) {}
-    }
+      }
+      if (buf.length) bodyLines.push(buf);
 
-    // Build quiet 1..256 dot matrix once
-    function initStarMatrix() {
-      const container = document.getElementById("star-matrix");
-      container.innerHTML = "";
-      matrixCells.clear();
-      for (let num = 1; num <= 256; num++) {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.dataset.num = String(num);
-        btn.className = "h-7 flex items-center justify-center rounded text-xs mono transition-colors select-none";
-        btn.addEventListener("mouseenter", () => {
-          if (!state.discovered.has(num)) return;
-          state.hoverNum = num;
-          const w = getVocab()[mapToSlot(num, 0, 256)].replace("\n", "");
-          showCanvasWhisper(`${num}  ${w}`);
-        });
-        btn.addEventListener("mouseleave", () => {
-          if (state.hoverNum === num) {
-            state.hoverNum = null;
-            hideCanvasWhisper();
+      const refrainLines = [];
+      if (reached) {
+        for (let i = tailStart; i < seq.length; i += 3) {
+          const line = [];
+          for (let j = i; j < Math.min(i + 3, seq.length); j++) {
+            const x = seq[j];
+            const tid = mapToSlot(x, seed);
+            line.push({ idx: j, x, tid, tok: vocab[tid] || "", prefixComma: false });
           }
-        });
-        btn.addEventListener("click", () => {
-          if (state.discovered.has(num)) castSeed(num);
-        });
-        container.appendChild(btn);
-        matrixCells.set(num, btn);
+          if (line.length) refrainLines.push(line);
+        }
       }
-      refreshStarMatrix();
+      return { bodyLines, refrainLines };
     }
 
-    function styleMatrixCell(num, wake = false) {
-      const btn = matrixCells.get(num);
-      if (!btn) return;
-      if (state.discovered.has(num)) {
-        btn.disabled = false;
-        btn.textContent = String(num);
-        btn.className =
-          "h-7 flex items-center justify-center rounded text-xs mono text-[var(--foreground)]/80 hover:text-[var(--foreground)] hover:bg-[var(--accent)] cursor-pointer transition-colors" +
-          (wake ? " star-wake" : "");
-      } else {
-        btn.disabled = true;
-        btn.textContent = "·";
-        btn.className =
-          "h-7 flex items-center justify-center rounded text-xs mono text-[var(--muted-foreground)]/22 cursor-default select-none";
-      }
-    }
-
-    function refreshStarMatrix() {
-      for (let num = 1; num <= 256; num++) styleMatrixCell(num, false);
-      renderHighField();
-    }
-
-    function renderHighField(newlyWoken = null) {
-      const box = document.getElementById("high-field");
-      const highs = Array.from(state.discovered).filter((v) => v > 256).sort((a, b) => a - b);
-      box.innerHTML = "";
-      highEls.clear();
-      for (const num of highs) {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.textContent = String(num);
-        btn.className =
-          "text-xs mono text-[var(--muted-foreground)]/75 hover:text-[var(--foreground)] transition-colors cursor-pointer" +
-          (newlyWoken === num ? " star-wake" : "");
-        btn.addEventListener("mouseenter", () => {
-          state.hoverNum = num;
-          const w = getVocab()[mapToSlot(num, 0, 256)].replace("\n", "");
-          showCanvasWhisper(`${num}  ${w}`);
-        });
-        btn.addEventListener("mouseleave", () => {
-          if (state.hoverNum === num) {
-            state.hoverNum = null;
-            hideCanvasWhisper();
-          }
-        });
-        btn.addEventListener("click", () => castSeed(num));
-        box.appendChild(btn);
-        highEls.set(num, btn);
-      }
-    }
-
-    // Silent Scroll Seals (appear only once >= 2 scrolls are unlocked — no locks, no spoilers)
-    function renderSeals(newlyUnlockedIds = []) {
-      const bar = document.getElementById("seals-bar");
-      const unlocked = SCROLLS.filter((s) => isScrollUnlocked(s));
-      bar.innerHTML = "";
-      if (unlocked.length <= 1) return;
-
-      for (const s of unlocked) {
-        const active = s.id === state.scrollId;
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.textContent = s.mark;
-        btn.className =
-          "w-7 h-7 rounded-full text-xs serif inline-flex items-center justify-center transition-colors cursor-pointer " +
-          (active
-            ? "bg-[var(--foreground)] text-[var(--background)]"
-            : "text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--accent)]") +
-          (newlyUnlockedIds.includes(s.id) ? " seal-bloom" : "");
-        btn.addEventListener("click", () => {
-          if (s.id === "random" && state.scrollId === "random") {
-            state.randomSeed = Math.floor(Math.random() * 8999) + 1000;
-            cachedRandVocab = null;
-          } else {
-            state.scrollId = s.id;
-          }
-          saveProgress();
-          renderSeals();
-          redecodeQuietly();
-        });
-        bar.appendChild(btn);
-      }
-    }
-
+    // Whispers
     function showCanvasWhisper(text) {
       const el = document.getElementById("canvas-whisper");
       el.textContent = text;
@@ -782,7 +759,6 @@
     function hideCanvasWhisper() {
       document.getElementById("canvas-whisper").style.opacity = "0";
     }
-
     function showPoemWhisper(text) {
       const el = document.getElementById("poem-whisper");
       el.textContent = text;
@@ -792,30 +768,211 @@
       document.getElementById("poem-whisper").style.opacity = "0";
     }
 
-    // Re-decode the exact same deterministic trace under the newly chosen scroll
-    function redecodeQuietly() {
-      if (!state.seq.length) return;
-      const vocab = getVocab();
-      state.tokenIds = state.seq.map((x) => mapToSlot(x, state.seed, vocab.length));
+    // Quiet unlock toast
+    function showUnlockToast(scroll) {
+      const toast = document.getElementById("unlock-toast");
+      toast.innerHTML = `<span class="w-2 h-2 rounded-full bg-[var(--primary)]"></span><span>已解锁新词卷「<strong class="serif font-medium">${scroll.mark}</strong> · ${scroll.title}」</span><span class="text-[var(--primary)]">切换 →</span>`;
+      toast.classList.remove("hidden");
+      toast.onclick = () => {
+        toast.classList.add("hidden");
+        selectScroll(scroll.id);
+      };
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add("hidden"), 4800);
+    }
+
+    function updateMatrixCount() {
+      let count = 0;
+      for (let n = 1; n <= 256; n++) {
+        if (state.discovered.has(n)) count++;
+      }
+      document.getElementById("matrix-count").textContent = `${count} / 256`;
+    }
+
+    // Star Matrix (1..256 fog-of-war)
+    const matrixCells = new Map();
+    function initStarMatrix() {
+      const grid = document.getElementById("star-matrix");
+      grid.innerHTML = "";
+      matrixCells.clear();
+      for (let n = 1; n <= 256; n++) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.dataset.num = String(n);
+        btn.className = "h-7 inline-flex items-center justify-center rounded text-xs mono transition-colors cursor-pointer";
+        btn.addEventListener("mouseenter", () => {
+          if (!state.discovered.has(n)) return;
+          state.hoverNum = n;
+          const idx = state.seq.indexOf(n);
+          state.hoverStep = idx;
+          highlightWord(idx);
+          const tok = getVocab()[mapToSlot(n, state.seed)];
+          showCanvasWhisper(`${n} → ${nextCollatz(n)}  ${tok}`);
+        });
+        btn.addEventListener("mouseleave", () => {
+          state.hoverNum = null;
+          state.hoverStep = -1;
+          highlightWord(-1);
+          hideCanvasWhisper();
+        });
+        btn.addEventListener("click", () => {
+          if (!state.discovered.has(n)) return;
+          castSeed(n);
+        });
+        grid.appendChild(btn);
+        matrixCells.set(n, btn);
+      }
+      refreshStarMatrix();
+    }
+
+    function styleMatrixCell(n, wake = false) {
+      const btn = matrixCells.get(n);
+      if (!btn) return;
+      const lit = state.discovered.has(n);
+      if (lit) {
+        btn.textContent = String(n);
+        btn.disabled = false;
+        btn.className = "h-7 inline-flex items-center justify-center rounded text-xs mono text-[var(--foreground)]/80 hover:bg-[var(--accent)] hover:text-[var(--foreground)] transition-colors cursor-pointer" + (wake ? " star-wake" : "");
+      } else {
+        btn.textContent = "·";
+        btn.disabled = true;
+        btn.className = "h-7 inline-flex items-center justify-center rounded text-xs mono text-[var(--muted-foreground)]/25 cursor-default";
+      }
+    }
+
+    function refreshStarMatrix() {
+      for (let n = 1; n <= 256; n++) styleMatrixCell(n, false);
+      renderHighField();
+      updateMatrixCount();
+    }
+
+    function renderHighField(newlyLit = null) {
+      const wrap = document.getElementById("high-field");
+      const highs = Array.from(state.discovered).filter((n) => n > 256).sort((a, b) => a - b);
+      wrap.innerHTML = "";
+      for (const n of highs.slice(0, 140)) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = String(n);
+        btn.className = "text-xs mono text-[var(--muted-foreground)]/80 hover:text-[var(--foreground)] transition-colors cursor-pointer" + (n === newlyLit ? " star-wake" : "");
+        btn.addEventListener("mouseenter", () => {
+          state.hoverNum = n;
+          showCanvasWhisper(`${n} → ${nextCollatz(n)}`);
+        });
+        btn.addEventListener("mouseleave", () => {
+          state.hoverNum = null;
+          hideCanvasWhisper();
+        });
+        btn.addEventListener("click", () => castSeed(n));
+        wrap.appendChild(btn);
+      }
+    }
+
+    // Scroll Seals: always show unlocked seals + ONE subtle dashed ghost seal for the next unlock
+    function showSealHint(sc) {
+      const el = document.getElementById("seal-hint");
+      el.innerHTML = `
+        <div class="flex items-center justify-between">
+          <span class="serif text-sm text-[var(--foreground)]">下一词卷 · ${sc.mark}（${sc.title}）</span>
+        </div>
+        <p class="text-[var(--muted-foreground)]">在主卷「夜」点亮 <span class="mono text-[var(--foreground)]">${sc.unlockNear}</span> 个 1–256 的数并起诗 <span class="mono text-[var(--foreground)]">${sc.unlockSeeds}</span> 篇解锁。</p>
+        <p class="mono text-[var(--muted-foreground)] pt-0.5">当前：${state.mainNear.size} / ${sc.unlockNear} · ${state.mainSeeds.size} / ${sc.unlockSeeds}</p>
+      `;
+      el.classList.remove("hidden");
+    }
+
+    function hideSealHint(force = false) {
+      if (force) sealHintPinned = false;
+      if (sealHintPinned) return;
+      document.getElementById("seal-hint").classList.add("hidden");
+    }
+
+    function selectScroll(id) {
+      const sc = getScroll(id);
+      if (!isScrollUnlocked(sc)) return;
+      hideSealHint(true);
+      if (sc.id === "random" && state.scrollId === "random") {
+        state.randomSalt += 1;
+        state.randomVocab = buildRandomVocab(state.randomSalt);
+      } else {
+        state.scrollId = sc.id;
+        if (sc.id === "random" && !state.randomVocab) {
+          state.randomVocab = buildRandomVocab(state.randomSalt);
+        }
+      }
+      saveProgress();
+      renderSeals();
       renderPoem(state.revealedIdx);
       spawnRippleAtRoot();
     }
 
-    function renderPoem(maxSeqIdx, enteringIdx = -1) {
+    function renderSeals(newlyUnlockedIds = []) {
+      const bar = document.getElementById("seals-bar");
+      const unlocked = SCROLLS.filter(isScrollUnlocked);
+      const nextLocked = getNextLockedScroll();
+      bar.innerHTML = "";
+
+      for (const sc of unlocked) {
+        const active = sc.id === state.scrollId;
+        const isNew = newlyUnlockedIds.includes(sc.id);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = sc.mark;
+        btn.title = sc.id === "random" ? `${sc.title}（再次点击重洗）` : `${sc.title}（${sc.attractor.join("")}）`;
+        btn.className =
+          "w-7 h-7 inline-flex items-center justify-center rounded-full text-xs serif transition-all cursor-pointer " +
+          (active
+            ? "bg-[var(--foreground)] text-[var(--background)]"
+            : "border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:border-[var(--foreground)]/50") +
+          (isNew ? " seal-bloom" : "");
+        btn.addEventListener("click", () => selectScroll(sc.id));
+        bar.appendChild(btn);
+      }
+
+      if (nextLocked) {
+        const ghost = document.createElement("button");
+        ghost.type = "button";
+        ghost.id = "btn-next-seal";
+        ghost.textContent = nextLocked.mark;
+        ghost.setAttribute("aria-label", `下一词卷：${nextLocked.mark}`);
+        ghost.className =
+          "w-7 h-7 inline-flex items-center justify-center rounded-full text-xs serif border border-dashed border-[var(--border)] text-[var(--muted-foreground)]/60 hover:text-[var(--foreground)]/85 hover:border-[var(--primary)]/70 transition-colors cursor-pointer";
+        ghost.addEventListener("mouseenter", () => {
+          document.getElementById("help-popover").classList.add("hidden");
+          showSealHint(nextLocked);
+        });
+        ghost.addEventListener("mouseleave", () => hideSealHint(false));
+        ghost.addEventListener("click", (e) => {
+          e.stopPropagation();
+          document.getElementById("help-popover").classList.add("hidden");
+          sealHintPinned = !sealHintPinned;
+          if (sealHintPinned) {
+            showSealHint(nextLocked);
+          } else {
+            document.getElementById("seal-hint").classList.add("hidden");
+          }
+        });
+        bar.appendChild(ghost);
+      }
+    }
+
+    // Quiet Poem Paper (identical ink & weight for every line)
+    function renderPoem(maxSeqIdx = state.seq.length - 1, enteringIdx = -1) {
+      const container = document.getElementById("poem-body");
       const vocab = getVocab();
       const { bodyLines, refrainLines } = buildPoemLines(
         state.seq,
         vocab,
         state.loops,
-        state.selectedIndices,
+        state.reached,
         state.seed
       );
-      const container = document.getElementById("poem-body");
       container.innerHTML = "";
 
-      const renderGroup = (lines, extraTop) => {
+      const renderGroup = (lines, isRefrainGroup) => {
+        if (!lines.length) return;
         const group = document.createElement("div");
-        if (extraTop) group.className = "mt-6";
+        if (isRefrainGroup) group.className = "mt-6";
         let anyInGroup = false;
         for (const line of lines) {
           const p = document.createElement("p");
@@ -825,8 +982,13 @@
             if (it.idx > maxSeqIdx) continue;
             any = true;
             anyInGroup = true;
+            if (it.prefixComma) {
+              const comma = document.createElement("span");
+              comma.className = "text-[var(--muted-foreground)]/75";
+              comma.textContent = "，";
+              p.appendChild(comma);
+            }
             const span = document.createElement("span");
-            // Identical ink and weight for every word — 4-2-1 blends naturally!
             span.className =
               "word" +
               (it.idx === state.hoverStep ? " active" : "") +
@@ -836,7 +998,7 @@
             span.addEventListener("mouseenter", () => {
               state.hoverStep = it.idx;
               state.hoverNum = it.x;
-              showPoemWhisper(String(it.x));
+              showPoemWhisper(`${it.x} → ${nextCollatz(it.x)}`);
               highlightWord(it.idx);
             });
             span.addEventListener("mouseleave", () => {
@@ -862,6 +1024,20 @@
 
       renderGroup(bodyLines, false);
       renderGroup(refrainLines, true);
+
+      // Open-ended long poem: show quiet "……" + pinned continuation button once flight settles
+      const contWrap = document.getElementById("poem-continue-wrap");
+      const contBtn = document.getElementById("btn-continue");
+      if (!state.reached && !state.animating && state.nextNum !== null) {
+        const ellipsis = document.createElement("p");
+        ellipsis.className = "my-0.5 text-[var(--muted-foreground)]";
+        ellipsis.textContent = "……";
+        container.appendChild(ellipsis);
+        contBtn.textContent = `未落定 · 从 ${state.nextNum} 继续 →`;
+        contWrap.classList.remove("hidden");
+      } else {
+        contWrap.classList.add("hidden");
+      }
     }
 
     function highlightWord(stepIdx) {
@@ -876,63 +1052,112 @@
         state.seq,
         vocab,
         state.loops,
-        state.selectedIndices,
+        state.reached,
         state.seed
       );
-      const b = bodyLines.map((l) => l.map((it) => it.tok).join("")).join("\n");
+      const b = bodyLines
+        .map((l) => l.map((it) => (it.prefixComma ? "，" : "") + it.tok).join(""))
+        .join("\n");
+      if (!state.reached) return b + "\n……";
       const r = refrainLines.map((l) => l.map((it) => it.tok).join("")).join("\n");
       return b && r ? `${b}\n\n${r}` : b || r;
     }
 
-    // Recompute organic Collatz tree geometry from all known edges + current trace
+    // Multi-root Organic Collatz Tree Layout (supports both root 1 and floating unfinished branches)
     function rebuildTreeLayout(w, h) {
+      const parentOf = new Map();
       const children = new Map();
+      const allNodes = new Set();
+
       const addEdge = (child, parent) => {
         if (child === 1) return;
+        parentOf.set(child, parent);
+        allNodes.add(child);
+        allNodes.add(parent);
         if (!children.has(parent)) children.set(parent, new Set());
         children.get(parent).add(child);
       };
+
       for (const [ch, pa] of state.edges.entries()) addEdge(ch, pa);
       for (let i = 0; i < state.baseSeq.length - 1; i++) {
         addEdge(state.baseSeq[i], state.baseSeq[i + 1]);
       }
-      addEdge(4, 2);
-      addEdge(2, 1);
+      if (state.baseSeq.length === 1) allNodes.add(state.baseSeq[0]);
+      if (allNodes.has(1) || state.reached) {
+        addEdge(4, 2);
+        addEdge(2, 1);
+      }
+
+      // Terminal roots = nodes with no outgoing parent edge
+      const roots = Array.from(allNodes).filter((n) => !parentOf.has(n));
+      // Put root 1 first if present, then current chapter's tip
+      const curTip = state.baseSeq.length ? state.baseSeq[state.baseSeq.length - 1] : null;
+      roots.sort((a, b) => {
+        if (a === 1) return -1;
+        if (b === 1) return 1;
+        if (a === curTip) return -1;
+        if (b === curTip) return 1;
+        return a - b;
+      });
 
       const positions = new Map();
       const edges = [];
-      const queue = [{ val: 1, x: 0, y: 0, angle: -Math.PI / 2, depth: 0 }];
-      positions.set(1, { x: 0, y: 0, depth: 0 });
-      const visited = new Set([1]);
-      let minX = 0, maxX = 0, minY = 0, maxY = 0;
+      const visited = new Set();
+      let globalMinX = Infinity, globalMaxX = -Infinity, globalMinY = Infinity, globalMaxY = -Infinity;
+      let cursorX = 0;
 
-      while (queue.length && visited.size < 1800) {
-        const cur = queue.shift();
-        const kids = Array.from(children.get(cur.val) || []).sort((a, b) => a - b);
-        for (const kid of kids) {
-          if (visited.has(kid)) continue;
-          visited.add(kid);
-          const turn = kid % 2 === 0 ? -0.14 : 0.29;
-          const nextAngle = cur.angle + turn;
-          const len = Math.max(7.5, 22 - Math.min(cur.depth, 36) * 0.25);
-          const nx = cur.x + Math.cos(nextAngle) * len;
-          const ny = cur.y + Math.sin(nextAngle) * len;
-          positions.set(kid, { x: nx, y: ny, depth: cur.depth + 1 });
-          edges.push({ from: kid, to: cur.val });
-          if (nx < minX) minX = nx;
-          if (nx > maxX) maxX = nx;
-          if (ny < minY) minY = ny;
-          if (ny > maxY) maxY = ny;
-          queue.push({ val: kid, x: nx, y: ny, angle: nextAngle, depth: cur.depth + 1 });
+      for (const root of roots) {
+        if (visited.has(root)) continue;
+        const localPos = new Map();
+        const queue = [{ val: root, x: 0, y: 0, angle: -Math.PI / 2, depth: 0 }];
+        localPos.set(root, { x: 0, y: 0, depth: 0 });
+        visited.add(root);
+        let minX = 0, maxX = 0;
+
+        while (queue.length && visited.size < 1800) {
+          const cur = queue.shift();
+          const kids = Array.from(children.get(cur.val) || []).sort((a, b) => a - b);
+          for (const kid of kids) {
+            if (visited.has(kid)) continue;
+            visited.add(kid);
+            const turn = kid % 2 === 0 ? -0.14 : 0.29;
+            const nextAngle = cur.angle + turn;
+            const len = Math.max(7.5, 22 - Math.min(cur.depth, 36) * 0.25);
+            const nx = cur.x + Math.cos(nextAngle) * len;
+            const ny = cur.y + Math.sin(nextAngle) * len;
+            localPos.set(kid, { x: nx, y: ny, depth: cur.depth + 1 });
+            edges.push({ from: kid, to: cur.val });
+            if (nx < minX) minX = nx;
+            if (nx > maxX) maxX = nx;
+            queue.push({ val: kid, x: nx, y: ny, angle: nextAngle, depth: cur.depth + 1 });
+          }
         }
+
+        const shiftX = cursorX === 0 ? 0 : cursorX - minX + 42;
+        const shiftY = root === 1 ? 0 : -18;
+        for (const [val, p] of localPos.entries()) {
+          const fx = p.x + shiftX;
+          const fy = p.y + shiftY;
+          positions.set(val, { x: fx, y: fy, depth: p.depth });
+          if (fx < globalMinX) globalMinX = fx;
+          if (fx > globalMaxX) globalMaxX = fx;
+          if (fy < globalMinY) globalMinY = fy;
+          if (fy > globalMaxY) globalMaxY = fy;
+        }
+        cursorX = Math.max(cursorX, maxX + shiftX);
+      }
+
+      if (!positions.size) {
+        treeLayout = { positions, edges, scale: 1, cx: w / 2, cy: h / 2 };
+        return;
       }
 
       const pad = 38;
-      const spanX = Math.max(80, maxX - minX);
-      const spanY = Math.max(80, maxY - minY);
+      const spanX = Math.max(80, globalMaxX - globalMinX);
+      const spanY = Math.max(80, globalMaxY - globalMinY);
       const scale = Math.min((w - pad * 2) / spanX, (h - pad * 2) / spanY);
-      const cx = w / 2 - ((minX + maxX) / 2) * scale;
-      const cy = h / 2 - ((minY + maxY) / 2) * scale;
+      const cx = w / 2 - ((globalMinX + globalMaxX) / 2) * scale;
+      const cy = h / 2 - ((globalMinY + globalMaxY) / 2) * scale;
       treeLayout = { positions, edges, scale, cx, cy };
     }
 
@@ -959,9 +1184,7 @@
 
     function getStepScreenPos(stepIdx) {
       if (stepIdx < 0 || stepIdx >= state.seq.length) return null;
-      if (state.view === "tree") {
-        return projectTree(state.seq[stepIdx]);
-      }
+      if (state.view === "tree") return projectTree(state.seq[stepIdx]);
       const p = wavePoints[stepIdx];
       return p ? { sx: p.sx, sy: p.sy } : null;
     }
@@ -978,24 +1201,51 @@
       };
     }
 
-    function spawnRipple(sx, sy, color, maxR = 26) {
-      state.ripples.push({ x: sx, y: sy, r: 2, maxR, alpha: 0.72, color });
+    function spawnRipple(sx, sy, color, maxR = 24) {
+      state.ripples.push({ x: sx, y: sy, r: 2, maxR, alpha: 0.68, color });
     }
 
     function spawnRippleAtRoot() {
-      const p = state.view === "tree" ? projectTree(1) : wavePoints[wavePoints.length - 1];
+      const p = state.view === "tree"
+        ? (projectTree(1) || (state.baseSeq.length ? projectTree(state.baseSeq[state.baseSeq.length - 1]) : null))
+        : wavePoints[wavePoints.length - 1];
       if (p) spawnRipple(p.sx, p.sy, readColors().primary, 36);
+    }
+
+    function stitchEdgesFor(val) {
+      let stitched = false;
+      if (val !== 1) {
+        const nxt = nextCollatz(val);
+        if (state.discovered.has(nxt) && !state.edges.has(val)) {
+          state.edges.set(val, nxt);
+          stitched = true;
+        }
+      }
+      // Check both possible Collatz predecessors of val: 2*val and (val-1)/3 (if odd)
+      const pEven = val * 2;
+      if (state.discovered.has(pEven) && !state.edges.has(pEven)) {
+        state.edges.set(pEven, val);
+        stitched = true;
+      }
+      if ((val - 1) % 3 === 0) {
+        const pOdd = (val - 1) / 3;
+        if (pOdd > 1 && pOdd % 2 === 1 && state.discovered.has(pOdd) && !state.edges.has(pOdd)) {
+          state.edges.set(pOdd, val);
+          stitched = true;
+        }
+      }
+      return stitched;
     }
 
     function commitStepDiscovery(stepIdx) {
       const val = state.seq[stepIdx];
       const inMain = state.scrollId === "night";
-      const wasKnown = state.discovered.has(val);
-      if (!wasKnown) {
+      if (!state.discovered.has(val)) {
         state.discovered.add(val);
         if (inMain && val >= 1 && val <= 256) state.mainNear.add(val);
         if (val >= 1 && val <= 256) {
           styleMatrixCell(val, true);
+          updateMatrixCount();
         } else if (val > 256) {
           renderHighField(val);
         }
@@ -1003,46 +1253,50 @@
       if (stepIdx < state.baseSeq.length - 1) {
         state.edges.set(val, state.baseSeq[stepIdx + 1]);
       }
+      if (stitchEdgesFor(val)) {
+        const canvas = document.getElementById("stage-canvas");
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width >= 10 && rect.height >= 10) rebuildTreeLayout(rect.width, rect.height);
+      }
     }
 
     function onReachStep(idx) {
       const colors = readColors();
       const val = state.seq[idx];
-      const tailStart = findTailStart(state.seq, state.loops);
-      const isPlucked = state.selectedSet.has(idx);
+      const tailStart = findTailStart(state.seq, state.loops, state.reached);
+      const isRefrain = state.reached && idx >= tailStart;
 
       commitStepDiscovery(idx);
 
       const pos = getStepScreenPos(idx);
       if (pos) {
         const col = val % 2 === 1 ? colors.odd : colors.even;
-        if (isPlucked) {
-          spawnRipple(pos.sx, pos.sy, col, idx >= tailStart ? 22 : 28);
+        if (val % 4 === 2 || val === 8 || isRefrain) {
+          spawnRipple(pos.sx, pos.sy, col, 24);
         } else if (val % 2 === 1) {
-          spawnRipple(pos.sx, pos.sy, col, 14);
+          spawnRipple(pos.sx, pos.sy, col, 16);
         }
       }
 
-      if (isPlucked) {
-        playChime(val, true, idx >= tailStart);
-        renderPoem(idx, idx);
-      } else {
-        playChime(val, false, false);
-      }
+      playChime(val, isRefrain);
+      renderPoem(idx, idx);
     }
 
     function finalizeFlight() {
       state.animating = false;
       state.revealedIdx = state.seq.length - 1;
-      for (const a of [4, 2, 1]) {
-        if (!state.discovered.has(a)) {
-          state.discovered.add(a);
-          if (state.scrollId === "night") state.mainNear.add(a);
-          styleMatrixCell(a, true);
+      if (state.reached) {
+        for (const a of [4, 2, 1]) {
+          if (!state.discovered.has(a)) {
+            state.discovered.add(a);
+            if (state.scrollId === "night") state.mainNear.add(a);
+            styleMatrixCell(a, true);
+          }
         }
+        state.edges.set(4, 2);
+        state.edges.set(2, 1);
       }
-      state.edges.set(4, 2);
-      state.edges.set(2, 1);
+      updateMatrixCount();
 
       const newlyUnlocked = [];
       for (const s of SCROLLS) {
@@ -1053,7 +1307,10 @@
       }
       saveProgress();
       renderPoem(state.revealedIdx);
-      if (newlyUnlocked.length) renderSeals(newlyUnlocked);
+      renderSeals(newlyUnlocked);
+      if (newlyUnlocked.length) {
+        showUnlockToast(getScroll(newlyUnlocked[0]));
+      }
     }
 
     function finishFlightImmediately() {
@@ -1066,21 +1323,16 @@
     }
 
     function castSeed(raw) {
-      const n = Math.max(1, Math.min(999999999, Math.floor(Number(raw) || 6)));
+      const n = Math.max(1, Math.min(999999999, Math.floor(Number(raw) || 19)));
       state.seed = n;
       document.getElementById("seed-input").value = n;
+      document.getElementById("poem-scroll").scrollTop = 0;
 
-      const seq = collatz(n, state.loops);
-      const stepsToOne = seq.length - 3 * state.loops - 1;
-      const baseSeq = seq.slice(0, stepsToOne + 1);
-      const vocab = getVocab();
-      const { indices, indexSet } = selectPoeticIndices(n, seq, state.loops);
-
+      const { seq, baseSeq, reached, nextNum } = collatzChapter(n, state.loops, MAX_CHAPTER_STEPS);
       state.seq = seq;
       state.baseSeq = baseSeq;
-      state.selectedIndices = indices;
-      state.selectedSet = indexSet;
-      state.tokenIds = seq.map((x) => mapToSlot(x, n, vocab.length));
+      state.reached = reached;
+      state.nextNum = nextNum;
       state.hoverStep = -1;
       state.hoverNum = null;
       state.ripples = [];
@@ -1088,17 +1340,16 @@
       state.exploredSeeds.add(n);
       if (state.scrollId === "night") state.mainSeeds.add(n);
 
-      // Update geometry immediately for the live canvas
       const canvas = document.getElementById("stage-canvas");
       const rect = canvas.getBoundingClientRect();
       rebuildTreeLayout(rect.width || 600, rect.height || 400);
       computeWavePoints(rect.width || 600, rect.height || 400);
 
-      // Start smooth spark flight from step 0
       state.flightStep = 0;
       state.revealedIdx = 0;
       state.animating = true;
       onReachStep(0);
+      if (seq.length === 1) finalizeFlight();
     }
 
     // 60fps Living Canvas Loop
@@ -1107,10 +1358,9 @@
       lastFrameTime = now;
       orbitPhase += dt * 1.65;
 
-      // Advance spark flight at an adaptive poetic tempo (short traces unhurried, long traces brisk & musical)
       if (state.animating && state.seq.length > 1) {
         const total = state.seq.length - 1;
-        const targetDuration = Math.min(5.2, Math.max(1.5, total * 0.058));
+        const targetDuration = Math.min(4.0, Math.max(1.4, total * 0.095));
         const stepsPerSec = total / targetDuration;
         state.flightStep = Math.min(total, state.flightStep + stepsPerSec * dt);
 
@@ -1124,7 +1374,6 @@
         }
       }
 
-      // Advance ripples
       for (let i = state.ripples.length - 1; i >= 0; i--) {
         const rp = state.ripples[i];
         rp.r += dt * 42;
@@ -1155,13 +1404,9 @@
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, rect.width, rect.height);
 
-      if (state.view === "tree") {
-        drawTree(ctx);
-      } else {
-        drawWave(ctx);
-      }
+      if (state.view === "tree") drawTree(ctx);
+      else drawWave(ctx);
 
-      // Draw ripples on top
       for (const rp of state.ripples) {
         ctx.save();
         ctx.beginPath();
@@ -1179,7 +1424,7 @@
       const { positions, edges } = treeLayout;
       if (!positions.size) return;
 
-      // 1) All past explored branches as quiet silver/ink hairlines
+      // 1) Past explored branches as quiet hairlines
       ctx.lineCap = "round";
       ctx.strokeStyle = c.muted;
       ctx.lineWidth = 1.15;
@@ -1195,7 +1440,7 @@
       ctx.stroke();
       ctx.globalAlpha = 1;
 
-      // 2) Active current trajectory up to spark flightStep
+      // 2) Active trajectory up to spark
       const maxEdge = Math.min(Math.floor(state.flightStep), state.baseSeq.length - 1);
       for (let i = 0; i < maxEdge; i++) {
         const p1 = projectTree(state.baseSeq[i]);
@@ -1209,7 +1454,6 @@
         ctx.stroke();
       }
 
-      // Fractional leading segment while spark is flying
       if (state.animating && state.flightStep < state.baseSeq.length - 1) {
         const i = Math.floor(state.flightStep);
         const frac = state.flightStep - i;
@@ -1218,15 +1462,14 @@
         if (p1 && p2) {
           const sx = p1.sx + (p2.sx - p1.sx) * frac;
           const sy = p1.sy + (p2.sy - p1.sy) * frac;
+          const sparkColor = state.baseSeq[i] % 2 === 1 ? c.odd : c.even;
           ctx.beginPath();
           ctx.moveTo(p1.sx, p1.sy);
           ctx.lineTo(sx, sy);
-          ctx.strokeStyle = state.baseSeq[i] % 2 === 1 ? c.odd : c.even;
+          ctx.strokeStyle = sparkColor;
           ctx.lineWidth = 2.4;
           ctx.stroke();
 
-          // Glowing spark head + soft halo
-          const sparkColor = state.baseSeq[i] % 2 === 1 ? c.odd : c.even;
           ctx.save();
           ctx.beginPath();
           ctx.arc(sx, sy, 10, 0, Math.PI * 2);
@@ -1241,21 +1484,20 @@
         }
       }
 
-      // 3) Nodes along current trace (plucked poetic stars shine brighter)
+      // 3) Nodes along current trace (every step is a real poem word)
       for (let i = 0; i <= Math.min(state.revealedIdx, state.baseSeq.length - 1); i++) {
         const val = state.baseSeq[i];
         const p = projectTree(val);
         if (!p) continue;
-        const isPlucked = state.selectedSet.has(i);
         const isHover = state.hoverStep === i || state.hoverNum === val;
-        const r = isHover ? 5.2 : isPlucked ? 2.8 : 1.4;
+        const isClauseEnd = val % 4 === 2 || val === 8;
+        const r = isHover ? 5.2 : isClauseEnd ? 3.0 : 2.2;
         ctx.beginPath();
         ctx.arc(p.sx, p.sy, r, 0, Math.PI * 2);
         ctx.fillStyle = val % 2 === 1 ? c.odd : c.even;
-        ctx.globalAlpha = isHover || isPlucked ? 0.95 : 0.3;
+        ctx.globalAlpha = isHover ? 1 : 0.88;
         ctx.fill();
         if (isHover) {
-          ctx.globalAlpha = 1;
           ctx.lineWidth = 1.6;
           ctx.strokeStyle = c.fg;
           ctx.stroke();
@@ -1263,7 +1505,6 @@
       }
       ctx.globalAlpha = 1;
 
-      // Highlight hovered historical node even if outside current trace
       if (state.hoverNum !== null && positions.has(state.hoverNum)) {
         const hp = projectTree(state.hoverNum);
         ctx.beginPath();
@@ -1275,25 +1516,23 @@
         ctx.stroke();
       }
 
-      // 4) Silent eternal 4 -> 2 -> 1 orbital breath at the heart of the tree (zero text label!)
+      // 4) Silent 4 -> 2 -> 1 orbital breath when root 1 is reached, OR gentle suspended glow if unfinished
       const p4 = projectTree(4);
       const p2 = projectTree(2);
       const p1 = projectTree(1);
-      if (p4 && p2 && p1 && state.revealedIdx >= state.baseSeq.length - 1) {
+      if (state.reached && p4 && p2 && p1 && state.revealedIdx >= state.baseSeq.length - 1) {
         const tri = [p4, p2, p1];
         const seg = orbitPhase % 3;
         const idx = Math.floor(seg);
         const frac = seg - idx;
         const a = tri[idx];
         const b = tri[(idx + 1) % 3];
-        // Slight outward arc from 1 back to 4 so the loop visibly breathes
         const midX = (a.sx + b.sx) / 2 + (idx === 2 ? 15 : -4);
         const midY = (a.sy + b.sy) / 2;
         const u = 1 - frac;
         const ox = u * u * a.sx + 2 * u * frac * midX + frac * frac * b.sx;
         const oy = u * u * a.sy + 2 * u * frac * midY + frac * frac * b.sy;
 
-        // Whisper-faint return arc from 1 -> 4
         ctx.save();
         ctx.beginPath();
         ctx.moveTo(p1.sx, p1.sy);
@@ -1303,7 +1542,6 @@
         ctx.lineWidth = 1.25;
         ctx.stroke();
 
-        // Breathing luminous orb + soft halo cycling endlessly
         const orbColor = idx === 2 ? c.odd : c.even;
         const pulse = 3.2 + Math.sin(orbitPhase * 2.4) * 0.8;
         ctx.beginPath();
@@ -1311,12 +1549,28 @@
         ctx.fillStyle = orbColor;
         ctx.globalAlpha = 0.16;
         ctx.fill();
-
         ctx.beginPath();
         ctx.arc(ox, oy, pulse, 0, Math.PI * 2);
         ctx.globalAlpha = 0.9;
         ctx.fill();
         ctx.restore();
+      } else if (!state.reached && !state.animating && state.baseSeq.length) {
+        const tipVal = state.baseSeq[state.baseSeq.length - 1];
+        const tp = projectTree(tipVal);
+        if (tp) {
+          const pulse = 3.6 + Math.sin(orbitPhase * 2.2) * 0.9;
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(tp.sx, tp.sy, pulse * 2.8, 0, Math.PI * 2);
+          ctx.fillStyle = c.primary;
+          ctx.globalAlpha = 0.15;
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(tp.sx, tp.sy, pulse, 0, Math.PI * 2);
+          ctx.globalAlpha = 0.9;
+          ctx.fill();
+          ctx.restore();
+        }
       }
     }
 
@@ -1344,31 +1598,31 @@
         const p2 = wavePoints[i + 1];
         const sx = p1.sx + (p2.sx - p1.sx) * frac;
         const sy = p1.sy + (p2.sy - p1.sy) * frac;
+        const col = p1.v % 2 === 1 ? c.odd : c.even;
         ctx.beginPath();
         ctx.moveTo(p1.sx, p1.sy);
         ctx.lineTo(sx, sy);
-        ctx.strokeStyle = p1.v % 2 === 1 ? c.odd : c.even;
+        ctx.strokeStyle = col;
         ctx.lineWidth = 2.2;
         ctx.stroke();
 
         ctx.beginPath();
         ctx.arc(sx, sy, 4.2, 0, Math.PI * 2);
-        ctx.fillStyle = p1.v % 2 === 1 ? c.odd : c.even;
+        ctx.fillStyle = col;
         ctx.fill();
       }
 
       for (let i = 0; i <= limit; i++) {
         const p = wavePoints[i];
-        const isPlucked = state.selectedSet.has(i);
         const isHover = state.hoverStep === i;
-        const r = isHover ? 5.2 : isPlucked ? (wavePoints.length > 70 ? 2.6 : 3.2) : 1.4;
+        const isClauseEnd = p.v % 4 === 2 || p.v === 8;
+        const r = isHover ? 5.2 : isClauseEnd ? 3.2 : 2.3;
         ctx.beginPath();
         ctx.arc(p.sx, p.sy, r, 0, Math.PI * 2);
         ctx.fillStyle = p.v % 2 === 1 ? c.odd : c.even;
-        ctx.globalAlpha = isHover || isPlucked ? 0.95 : 0.25;
+        ctx.globalAlpha = isHover ? 1 : 0.88;
         ctx.fill();
         if (isHover) {
-          ctx.globalAlpha = 1;
           ctx.lineWidth = 1.6;
           ctx.strokeStyle = c.fg;
           ctx.stroke();
@@ -1376,17 +1630,27 @@
       }
       ctx.globalAlpha = 1;
 
-      // Gentle breathing shimmer along the trailing 4-2-1 cycle once settled
       if (!state.animating && wavePoints.length >= 3) {
-        const tailIdx = wavePoints.length - 3 + (Math.floor(orbitPhase) % 3);
-        const tp = wavePoints[tailIdx];
-        if (tp) {
+        if (state.reached) {
+          const tailIdx = wavePoints.length - 3 + (Math.floor(orbitPhase) % 3);
+          const tp = wavePoints[tailIdx];
+          if (tp) {
+            ctx.beginPath();
+            ctx.arc(tp.sx, tp.sy, 4 + Math.sin(orbitPhase * 3) * 0.9, 0, Math.PI * 2);
+            ctx.fillStyle = tp.v % 2 === 1 ? c.odd : c.even;
+            ctx.globalAlpha = 0.78;
+            ctx.fill();
+            ctx.globalAlpha = 1;
+          }
+        } else {
+          const tp = wavePoints[wavePoints.length - 1];
+          ctx.save();
           ctx.beginPath();
-          ctx.arc(tp.sx, tp.sy, 4 + Math.sin(orbitPhase * 3) * 0.9, 0, Math.PI * 2);
-          ctx.fillStyle = tp.v % 2 === 1 ? c.odd : c.even;
-          ctx.globalAlpha = 0.75;
+          ctx.arc(tp.sx, tp.sy, 8 + Math.sin(orbitPhase * 2.5) * 2, 0, Math.PI * 2);
+          ctx.fillStyle = c.primary;
+          ctx.globalAlpha = 0.16;
           ctx.fill();
-          ctx.globalAlpha = 1;
+          ctx.restore();
         }
       }
     }
@@ -1412,7 +1676,7 @@
           const idxInSeq = bestVal !== null ? state.seq.indexOf(bestVal) : -1;
           state.hoverStep = idxInSeq;
           highlightWord(idxInSeq);
-          if (bestVal !== null) showCanvasWhisper(String(bestVal));
+          if (bestVal !== null) showCanvasWhisper(`${bestVal} → ${nextCollatz(bestVal)}`);
           else hideCanvasWhisper();
         } else {
           const limit = Math.min(state.revealedIdx, wavePoints.length - 1);
@@ -1425,7 +1689,7 @@
           state.hoverStep = best;
           state.hoverNum = best >= 0 ? wavePoints[best].v : null;
           highlightWord(best);
-          if (best >= 0) showCanvasWhisper(String(wavePoints[best].v));
+          if (best >= 0) showCanvasWhisper(`${wavePoints[best].v} → ${nextCollatz(wavePoints[best].v)}`);
           else hideCanvasWhisper();
         }
       });
@@ -1451,9 +1715,14 @@
         if (state.animating) finishFlightImmediately();
       });
 
+      document.getElementById("btn-continue").addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (state.nextNum !== null) castSeed(state.nextNum);
+      });
+
       function pickRandomSeed() {
         const pool = [];
-        for (let i = 3; i <= 512; i++) {
+        for (let i = 3; i <= 256; i++) {
           if (!state.exploredSeeds.has(i)) pool.push(i);
         }
         return pool.length ? pool[Math.floor(Math.random() * pool.length)] : Math.floor(Math.random() * 9999) + 3;
@@ -1481,13 +1750,11 @@
       document.getElementById("intro-form").addEventListener("submit", (e) => {
         e.preventDefault();
         const raw = document.getElementById("intro-input").value.trim();
-        enterStage(raw ? Number(raw) : 27);
+        enterStage(raw ? Number(raw) : 19);
       });
 
       document.querySelectorAll("[data-quick-seed]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          enterStage(Number(btn.dataset.quickSeed));
-        });
+        btn.addEventListener("click", () => enterStage(Number(btn.dataset.quickSeed)));
       });
 
       document.getElementById("btn-intro-random").addEventListener("click", () => {
@@ -1504,19 +1771,41 @@
         castSeed(pickRandomSeed());
       });
 
+      // Help popover
+      const helpBtn = document.getElementById("btn-help");
+      const helpPop = document.getElementById("help-popover");
+      const closeHelp = () => {
+        helpPop.classList.add("hidden");
+        helpBtn.setAttribute("aria-expanded", "false");
+      };
+      helpBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        hideSealHint(true);
+        const opening = helpPop.classList.contains("hidden");
+        helpPop.classList.toggle("hidden", !opening);
+        helpBtn.setAttribute("aria-expanded", String(opening));
+      });
+      document.getElementById("btn-help-close").addEventListener("click", closeHelp);
+      document.addEventListener("click", (e) => {
+        if (!helpPop.contains(e.target) && e.target !== helpBtn) closeHelp();
+        const hint = document.getElementById("seal-hint");
+        const nextSeal = document.getElementById("btn-next-seal");
+        if (!hint.contains(e.target) && e.target !== nextSeal) hideSealHint(true);
+      });
+
       document.getElementById("btn-sound").addEventListener("click", () => {
         state.soundOn = !state.soundOn;
         document.getElementById("icon-sound-off").classList.toggle("hidden", state.soundOn);
         document.getElementById("icon-sound-on").classList.toggle("hidden", !state.soundOn);
-        if (state.soundOn) playChime(4, true, true);
+        if (state.soundOn) playChime(4, true);
       });
 
       const setView = (v) => {
         state.view = v;
         const treeBtn = document.getElementById("btn-view-tree");
         const waveBtn = document.getElementById("btn-view-wave");
-        const active = "w-7 h-7 inline-flex items-center justify-center rounded-md text-xs serif transition-colors bg-[var(--background)]/80 text-[var(--foreground)]";
-        const idle = "w-7 h-7 inline-flex items-center justify-center rounded-md text-xs serif transition-colors text-[var(--muted-foreground)]/70 hover:text-[var(--foreground)]";
+        const active = "w-7 h-7 inline-flex items-center justify-center rounded-md text-xs serif transition-colors bg-[var(--background)]/80 text-[var(--foreground)] cursor-pointer";
+        const idle = "w-7 h-7 inline-flex items-center justify-center rounded-md text-xs serif transition-colors text-[var(--muted-foreground)]/70 hover:text-[var(--foreground)] cursor-pointer";
         treeBtn.className = v === "tree" ? active : idle;
         waveBtn.className = v === "wave" ? active : idle;
       };
@@ -1543,6 +1832,8 @@
         state.animating = false;
         state.seq = [];
         state.baseSeq = [];
+        state.reached = true;
+        state.nextNum = null;
         renderSeals();
         refreshStarMatrix();
         showIntro();
