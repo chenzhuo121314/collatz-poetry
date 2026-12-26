@@ -255,6 +255,13 @@
         <!-- Scroll Seals (active + unlocked + one subtle ghosted next seal) -->
         <div id="seals-bar" class="flex items-center gap-1.5"></div>
 
+        <!-- Lexicon Button (Current Poem Mapping + Full 256-Slot Dictionary) -->
+        <button
+          id="btn-lexicon"
+          type="button"
+          class="h-7 px-2.5 inline-flex items-center justify-center rounded-full text-xs serif border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:border-[var(--foreground)]/45 transition-colors cursor-pointer"
+        >词表</button>
+
         <!-- Subtle Help Toggle -->
         <button
           id="btn-help"
@@ -297,13 +304,13 @@
             <button id="btn-help-close" type="button" aria-label="关闭" class="w-6 h-6 inline-flex items-center justify-center rounded text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">×</button>
           </div>
           <p class="text-[var(--muted-foreground)]">
-            <strong class="font-medium text-[var(--foreground)]">1. 角谷变换：</strong>从任意正整数出发，奇数做 <span class="mono text-[var(--chart-1)]">×3+1</span>，偶数做 <span class="mono text-[var(--chart-2)]">÷2</span>，一路走下去。
+            <strong class="font-medium text-[var(--foreground)]">1. 角谷变换：</strong>从任意正整数出发，奇数做 <span class="mono text-[var(--chart-1)]">×3+1</span>，偶数做 <span class="mono text-[var(--chart-2)]">÷2</span>。
           </p>
           <p class="text-[var(--muted-foreground)]">
-            <strong class="font-medium text-[var(--foreground)]">2. 数字成诗：</strong>每一步按余数对应主语、路径、副词与动词，自然连成完整诗句。过长的轨迹先写完本章，可点底栏继续往下走。
+            <strong class="font-medium text-[var(--foreground)]">2. 编号直取成诗：</strong><span class="mono">1–255</span> 直接按数字编号取词；奇数起新行，连续偶数把句子拉长，偶数 <span class="mono">4k+2</span> 收束结句。不同数字在轨迹合流处，诗句也会合流进同一条河（可点底栏「显数」或右上「词表」查看）。
           </p>
           <p class="text-[var(--muted-foreground)]">
-            <strong class="font-medium text-[var(--foreground)]">3. 星图与词卷：</strong>下方点亮所有你走过的数；在主卷「夜」点亮更多 <span class="mono">1–256</span> 的数，会陆续解锁右上角的「词 / 海 / 星 / 乱」新词卷。
+            <strong class="font-medium text-[var(--foreground)]">3. 星图与词卷：</strong>下方点亮所有走过的数；在主卷「夜」点亮更多 <span class="mono">1–256</span> 的数，会陆续解锁右上角的「词 / 海 / 星 / 乱」新词卷。
           </p>
         </div>
       </div>
@@ -364,18 +371,27 @@
               class="text-xs mono text-[var(--muted-foreground)]/80 transition-opacity duration-200 opacity-0 truncate"
             ></div>
           </div>
-          <button
-            id="btn-copy"
-            type="button"
-            aria-label="复制"
-            title="复制诗句"
-            class="shrink-0 w-7 h-7 inline-flex items-center justify-center rounded-md text-[var(--muted-foreground)] opacity-0 group-hover:opacity-70 hover:!opacity-100 hover:bg-[var(--accent)] transition-opacity cursor-pointer"
-          >
-            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="5.5" y="5.5" width="8" height="8" rx="1.5" />
-              <path d="M10.5 5.5V3.5A1.5 1.5 0 0 0 9 2H3.5A1.5 1.5 0 0 0 2 3.5V9a1.5 1.5 0 0 0 1.5 1.5h2" />
-            </svg>
-          </button>
+          <div class="shrink-0 flex items-center gap-1">
+            <button
+              id="btn-show-nums"
+              type="button"
+              aria-pressed="false"
+              title="在诗句旁显示对应的角谷数字"
+              class="h-7 px-2 inline-flex items-center justify-center rounded-md text-xs serif text-[var(--muted-foreground)]/75 hover:text-[var(--foreground)] hover:bg-[var(--accent)] transition-colors cursor-pointer"
+            >显数</button>
+            <button
+              id="btn-copy"
+              type="button"
+              aria-label="复制"
+              title="复制诗句"
+              class="w-7 h-7 inline-flex items-center justify-center rounded-md text-[var(--muted-foreground)] opacity-55 group-hover:opacity-85 hover:!opacity-100 hover:bg-[var(--accent)] transition-opacity cursor-pointer"
+            >
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="5.5" y="5.5" width="8" height="8" rx="1.5" />
+                <path d="M10.5 5.5V3.5A1.5 1.5 0 0 0 9 2H3.5A1.5 1.5 0 0 0 2 3.5V9a1.5 1.5 0 0 0 1.5 1.5h2" />
+              </svg>
+            </button>
+          </div>
         </div>
       </section>
     </main>
@@ -401,6 +417,47 @@
         class="text-xs text-[var(--muted-foreground)]/45 hover:text-[var(--muted-foreground)] transition-colors cursor-pointer"
       >重置</button>
     </footer>
+  </div>
+
+  <!-- Serene Lexicon & Step-Mapping Modal -->
+  <div id="lexicon-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/35">
+    <div
+      id="lexicon-dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-label="数字与词对照表"
+      class="w-full max-w-2xl max-h-[82vh] rounded-xl bg-[var(--card)] border border-[var(--border)] shadow-xl flex flex-col overflow-hidden"
+    >
+      <div class="shrink-0 px-5 py-3.5 border-b border-[var(--border)]/70 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <span id="lexicon-title" class="serif text-base tracking-[0.1em] text-[var(--foreground)]">词表对照</span>
+          <div class="inline-flex rounded-full bg-[var(--background)] p-0.5 border border-[var(--border)]/70 text-xs">
+            <button
+              id="tab-lex-trace"
+              type="button"
+              class="px-3 py-1 rounded-full bg-[var(--foreground)] text-[var(--background)] transition-colors cursor-pointer"
+            >本诗对照</button>
+            <button
+              id="tab-lex-dict"
+              type="button"
+              class="px-3 py-1 rounded-full text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors cursor-pointer"
+            >词卷 256 词</button>
+          </div>
+        </div>
+        <button
+          id="btn-lexicon-close"
+          type="button"
+          aria-label="关闭"
+          class="w-7 h-7 inline-flex items-center justify-center rounded-md text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--accent)] cursor-pointer"
+        >×</button>
+      </div>
+
+      <div class="shrink-0 px-5 py-2.5 bg-[var(--background)]/65 border-b border-[var(--border)]/50 text-xs text-[var(--muted-foreground)] leading-relaxed">
+        规则：<span class="mono text-[var(--foreground)]">1–255</span> 直接按编号取词；超过 <span class="mono text-[var(--foreground)]">255</span> 按 <span class="mono text-[var(--foreground)]">(x + 40 × ⌊x/256⌋) mod 256</span> 折回，保留除以 <span class="mono">8</span> 的余数。
+      </div>
+
+      <div id="lexicon-content" class="flex-1 overflow-y-auto poem-scroll p-5"></div>
+    </div>
   </div>
 
   <!-- Quiet Unlock Toast -->
@@ -446,10 +503,10 @@
 
     // Mod-8 Grammatical 256-token Vocabularies (plain, clear, zero duplicates)
     // Odd -> Subject (127), 0 mod 8 -> Spatial/Path (32), 4 mod 8 -> Adverb (31), 2 mod 4 (and x==8) -> Verb (63), 4/2/1 -> Refrain
-    const V_NIGHT = ["在夜里", "你", "爱", "月光", "我", "晚风", "落下来", "细雨", "在山间", "灯火", "亮起来", "白雪", "轻轻", "微光", "吹过去", "夜风", "在水面", "星光", "散开了", "云朵", "慢慢", "海浪", "停下来", "河水", "在灯下", "雾气", "睡着了", "晨光", "悄悄", "夕阳", "走远了", "余晖", "在远处", "晚霞", "化开了", "夜色", "静静", "春风", "照进来", "秋风", "在梦里", "冬雪", "响起来", "夏夜", "缓缓", "秋雨", "飘过来", "春雨", "在黄昏", "冷雨", "沉下去", "暖风", "微微", "山风", "变暖了", "海风", "在黎明", "大雪", "变凉了", "薄雾", "渐渐", "晨雾", "慢下来", "彩虹", "从远方", "流星", "淡下去", "灯影", "深深", "水波", "留下来", "浪花", "从天边", "露珠", "醒过来", "冰霜", "淡淡", "烟火", "回来了", "炉火", "向远方", "烛光", "发着光", "星河", "默默", "月色", "闪烁着", "日光", "向海边", "天光", "摇晃着", "暮色", "忽然", "霞光", "流动着", "萤火", "一路上", "微风", "漂浮着", "清风", "终于", "凉风", "涌动着", "落叶", "一整夜", "花瓣", "靠近了", "梨花", "依然", "雪花", "远离了", "雨滴", "这一刻", "雨丝", "低语着", "雨点", "一直", "水汽", "回响着", "茶香", "在窗边", "花香", "等待着", "草香", "再次", "树影", "呼吸着", "花影", "穿过云", "云影", "安静了", "人影", "又一次", "影子", "明亮了", "背影", "穿过林", "涟漪", "暗下来", "波光", "一点点", "银光", "暖起来", "飞鸟", "穿过巷", "白鹤", "凉下来", "蝴蝶", "一遍遍", "纸船", "柔软了", "白帆", "穿过雾", "炊烟", "轻盈了", "轻烟", "不知不觉", "薄烟", "退远了", "尘埃", "沿着河", "沙粒", "走近了", "钟声", "安静地", "歌声", "融化了", "琴声", "沿着岸", "雨声", "熄灭了", "风声", "温柔地", "水声", "点亮了", "潮声", "越过山", "蝉鸣", "经过这里", "鸟鸣", "无声地", "回声", "落在肩头", "脚步", "越过海", "呼吸", "照亮窗台", "心跳", "远远地", "笑声", "飘进梦里", "泪水", "顺着水", "旧梦", "沉入海底", "梦境", "低低地", "心事", "归于安静", "往事", "贴着地", "记忆", "消失不见", "秘密", "独自", "名字", "变成微光", "眼神", "绕过桥", "时间", "泛起涟漪", "岁月", "几乎", "季节", "漫过来", "黄昏", "拂过树", "黎明", "退去了", "清晨", "仿佛", "午后", "留下余温", "傍晚", "经过灯", "午夜", "印在水面", "长夜", "似乎", "微凉", "静下来", "余温", "靠近窗", "晴空", "隐入夜色", "夜空", "正巧", "潮水", "浮出水面", "溪水", "漫过街", "泉水", "染上微红", "霜花", "轻轻地", "星火", "透出微光", "火光", "流过石", "流光", "落回人间", "秋色", "慢慢地", "春色", "柔下来", "烟雨"];
-    const V_CI = ["在江边", "忘", "莫", "明月", "君", "清风", "落下来", "烟雨", "在山间", "渔火", "亮起来", "残雪", "轻轻", "竹影", "吹过去", "疏星", "在檐下", "白云", "散开了", "江水", "缓缓", "溪流", "停驻了", "茶烟", "在灯下", "暮钟", "入梦了", "春风", "悄悄", "微雨", "行远了", "轻雾", "在云端", "晓光", "消融了", "斜阳", "静静", "晚照", "照进来", "红霞", "在梦中", "夜色", "响起来", "秋风", "微微", "枫叶", "飘过来", "寒梅", "在黄昏", "落花", "沉下去", "梨花", "渐渐", "白鹭", "暖起来", "归雁", "在破晓", "轻蝶", "微凉了", "流萤", "深深", "清露", "慢下来", "白霜", "自远山", "炊烟", "淡下去", "炉香", "淡淡", "红烛", "留下来", "银河", "自天涯", "新月", "醒过来", "朝霞", "默默", "红尘", "归来了", "灯影", "向江南", "碧波", "生微光", "山岚", "悠悠", "松风", "闪烁着", "细沙", "向沧海", "桐叶", "轻摇着", "桃花", "忽然", "孤舟", "流淌着", "渔歌", "一路上", "寒鸦", "浮动着", "残月", "终于", "远帆", "蔓延着", "琴音", "一整夜", "笛声", "走近了", "箫声", "犹自", "雨声", "渐远了", "风声", "此时节", "涛声", "低吟着", "蝉声", "长久", "莺啼", "轻歌着", "流年", "在窗前", "光阴", "等候着", "四季", "再次", "黄昏", "舒展着", "破晓", "过画桥", "清晨", "沉静了", "薄暮", "又一度", "三更", "明朗了", "长夜", "穿过云", "旧梦", "暗下来", "往事", "一点点", "相思", "柔和了", "芳名", "穿过烟", "眉眼", "清冽了", "笑语", "一遍遍", "清泪", "轻盈了", "暖风", "穿过林", "寒雨", "退去了", "大雪", "不觉间", "轻烟", "相逢了", "长虹", "沿溪水", "流星", "别离了", "月华", "安然", "星辉", "化作烟", "霜华", "沿江岸", "岚气", "熄灭了", "梅香", "温柔", "荷香", "点亮了", "桂香", "越青山", "酒香", "过此间", "墨香", "无声", "水汽", "落肩头", "云影", "渡寒江", "花影", "照小楼", "松影", "远远", "月影", "入梦来", "雁影", "随流水", "帆影", "沉江底", "波影", "低低", "晓雾", "归寂静", "暮云", "贴碧波", "秋水", "渺无踪", "春水", "独自", "江潮", "化微光", "松涛", "绕小桥", "竹韵", "起涟漪", "秋声", "恰似", "夜雨", "久回响", "春雨", "拂垂柳", "霜雪", "随水去", "飞花", "宛如", "柳絮", "留余香", "青烟", "映孤灯", "紫烟", "印江心", "微澜", "仿佛", "清辉", "漫过来", "素月", "倚栏杆", "孤灯", "入画来", "寒星", "正逢", "晓星", "出云端", "暮色", "漫青阶", "秋色", "染微红", "春色", "轻声", "晚风", "透清光", "江风", "流石上", "清波", "落人间", "余韵", "漫漫", "心事", "照无眠", "归舟"];
-    const V_SEA = ["在海边", "听", "在", "海风", "我", "潮汐", "拍上岸", "浪花", "在深海", "白浪", "亮起来", "潮声", "轻轻", "海水", "吹过去", "海雾", "在港口", "暗流", "散开了", "暖流", "慢慢", "泡沫", "停下来", "水雾", "在船头", "盐味", "睡着了", "白帆", "悄悄", "帆影", "漂远了", "海鸥", "在雨夜", "海鸟", "融化了", "鲸歌", "静静", "月色", "照进来", "星光", "在灯下", "蓝光", "响起来", "霓虹", "缓缓", "微光", "涌过来", "余光", "在雾里", "灯影", "沉下去", "灯火", "微微", "灯光", "变暖了", "信号", "在窗前", "电波", "变凉了", "频率", "渐渐", "脉冲", "慢下来", "汽笛", "从远海", "雾笛", "淡下去", "回音", "深深", "钟声", "留下来", "歌声", "从天边", "雨声", "醒过来", "风声", "淡淡", "浪声", "回来了", "水流", "向灯塔", "脚步", "发着光", "呼吸", "默默", "心跳", "闪烁着", "雨夜", "向深海", "雷雨", "摇晃着", "闪电", "忽然", "云层", "流动着", "晚霞", "一路上", "破晓", "漂浮着", "黎明", "终于", "黄昏", "起伏着", "日落", "一整夜", "午夜", "靠近了", "极夜", "依然", "长夜", "远离了", "夜色", "这一刻", "寒风", "低语着", "微风", "一直", "大风", "轻唱着", "细雨", "在岸边", "暴雨", "等待着", "倒影", "再次", "波光", "呼吸着", "涟漪", "穿过雾", "星河", "安静了", "双月", "又一次", "流星", "明亮了", "烟火", "穿过雨", "火花", "暗下来", "纸船", "一点点", "孤舟", "暖起来", "旧歌", "穿过桥", "旋律", "凉下来", "杂音", "一遍遍", "低语", "柔软了", "秘密", "穿过夜", "往事", "轻盈了", "梦境", "不知不觉", "记忆", "退潮了", "时间", "沿着岸", "季节", "涨潮了", "名字", "安静地", "背影", "化作雾", "影子", "沿着堤", "眼神", "熄灭了", "泪水", "温柔地", "热气", "点亮了", "茶香", "越过海", "咸风", "经过这里", "水汽", "无声地", "云影", "落在甲板", "月光", "越过岛", "晨光", "照亮海面", "天光", "远远地", "暮色", "飘进梦里", "晴空", "顺着潮", "海光", "沉入海底", "磷光", "低低地", "银光", "归于安静", "冷光", "贴着水", "暖光", "消失不见", "雾气", "独自", "霜气", "变成微光", "雨滴", "绕过礁", "雨丝", "泛起白浪", "浪涌", "几乎", "海潮", "回响着", "退潮", "拂过帆", "涨潮", "退去了", "风浪", "仿佛", "急雨", "留下盐味", "飞沫", "经过港", "星火", "印在水面", "火光", "似乎", "流光", "穿过长夜", "光斑", "靠近船", "水纹", "隐入海雾", "航迹", "正巧", "尾波", "浮出海面", "余温", "漫过沙", "心事", "染上暮色", "思念", "轻轻地", "远音", "透出蓝光", "长风", "流过石", "海雨", "靠了岸", "夜风", "稳稳地", "夜雾", "静下来", "微澜"];
-    const V_STAR = ["在星空", "尘", "归", "星辰", "星", "银河", "落下来", "流星", "在旷野", "极光", "亮起来", "星云", "轻轻", "恒星", "吹过去", "行星", "在云端", "彗星", "散开了", "光年", "慢慢", "微尘", "停下来", "引力", "在山巅", "星环", "睡着了", "白霜", "悄悄", "暗流", "飞远了", "潮汐", "在夜空", "余晖", "化开了", "长风", "静静", "夜空", "照进来", "星河", "在梦里", "孤星", "响起来", "双星", "缓缓", "新星", "飘过来", "日冕", "在黎明", "耀斑", "沉下去", "月光", "微微", "日光", "变暖了", "晨星", "在黄昏", "晚霞", "变凉了", "暮色", "渐渐", "黎明", "慢下来", "极昼", "从深空", "极夜", "淡下去", "午夜", "深深", "长夜", "留下来", "时间", "从天边", "光阴", "醒过来", "回声", "淡淡", "脉冲", "回来了", "风声", "向银河", "钟声", "发着光", "脚步", "默默", "呼吸", "闪烁着", "心跳", "向远方", "影子", "旋转着", "灯火", "忽然", "篝火", "流动着", "火光", "一路上", "萤火", "漂浮着", "露水", "终于", "雪花", "舒展着", "雨滴", "一整夜", "云海", "靠近了", "薄雾", "依然", "星火", "远离了", "微光", "这一刻", "星光", "低语着", "月色", "一直", "银光", "轻唱着", "冷光", "在轨上", "天光", "等待着", "流光", "再次", "霞光", "呼吸着", "晨光", "穿过云", "云影", "安静了", "水波", "又一次", "倒影", "明亮了", "火焰", "穿过林", "烛光", "暗下来", "春风", "一点点", "秋风", "暖起来", "冬雪", "穿过光", "夏夜", "凉下来", "晚风", "一遍遍", "山风", "柔和了", "寒风", "穿过夜", "暖风", "清澈了", "白云", "不知不觉", "彩虹", "退远了", "云朵", "沿着河", "飞鸟", "走近了", "白鹤", "安静地", "野花", "燃尽了", "沙粒", "沿着轨", "溪水", "熄灭了", "浪花", "温柔地", "冰霜", "点亮了", "寒雾", "越过山", "山岚", "经过这里", "松风", "无声地", "松涛", "落在山顶", "旧梦", "越过海", "记忆", "照亮旷野", "秘密", "远远地", "往事", "飘进梦里", "故事", "顺着风", "歌声", "沉入深空", "琴声", "低低地", "名字", "归于安静", "心事", "贴着雪", "思念", "消失不见", "尘埃", "独自", "光晕", "变成星尘", "星芒", "绕过星", "月晕", "泛起微光", "星雾", "几乎", "星流", "回响着", "星影", "拂过草", "天风", "退去了", "朔风", "仿佛", "清风", "留下轨迹", "夜风", "经过月", "晓风", "印在天幕", "暮云", "似乎", "流云", "划过夜空", "浮云", "靠近光", "寒露", "隐入星云", "霜雪", "正巧", "飞雪", "升上天空", "细雪", "漫过原", "细雨", "染上银光", "微雨", "轻轻地", "雷声", "透出微光", "电光", "流过沙", "余温", "落回大地", "晴光", "缓缓地", "秋色", "静下来", "夜色"];
+    const V_NIGHT = ["在夜里", "你", "爱", "月光", "我", "晚风", "落下来", "细雨", "静下来", "灯火", "亮起来", "白雪", "轻轻", "微光", "吹过去", "夜风", "在水面", "星光", "散开了", "云朵", "慢慢", "海浪", "停下来", "河水", "在灯下", "雾气", "睡着了", "微风", "悄悄", "夕阳", "走远了", "余晖", "在远处", "晚霞", "化开了", "夜色", "静静", "春风", "照进来", "秋风", "在梦里", "冬雪", "响起来", "夏夜", "缓缓", "秋雨", "飘过来", "春雨", "在黄昏", "冷雨", "沉下去", "暖风", "微微", "山风", "变暖了", "海风", "在黎明", "大雪", "变凉了", "薄雾", "渐渐", "晨雾", "慢下来", "彩虹", "从远方", "流星", "淡下去", "灯影", "深深", "水波", "留下来", "浪花", "从天边", "露珠", "醒过来", "冰霜", "淡淡", "烟火", "回来了", "炉火", "向远方", "烛光", "发着光", "星河", "默默", "月色", "闪烁着", "日光", "向海边", "天光", "摇晃着", "暮色", "忽然", "霞光", "流动着", "萤火", "一路上", "晨光", "漂浮着", "清风", "终于", "凉风", "涌动着", "落叶", "一整夜", "花瓣", "靠近了", "梨花", "依然", "雪花", "远离了", "雨滴", "这一刻", "雨丝", "低语着", "雨点", "一直", "水汽", "回响着", "茶香", "在窗边", "花香", "等待着", "草香", "再次", "树影", "呼吸着", "花影", "穿过云", "云影", "安静了", "人影", "又一次", "影子", "明亮了", "背影", "穿过林", "涟漪", "暗下来", "波光", "一点点", "银光", "暖起来", "飞鸟", "穿过巷", "白鹤", "凉下来", "蝴蝶", "一遍遍", "纸船", "柔软了", "白帆", "穿过雾", "炊烟", "轻盈了", "轻烟", "不知不觉", "薄烟", "退远了", "尘埃", "沿着河", "沙粒", "走近了", "钟声", "安静地", "歌声", "融化了", "琴声", "沿着岸", "雨声", "熄灭了", "风声", "温柔地", "水声", "点亮了", "潮声", "越过山", "蝉鸣", "经过这里", "鸟鸣", "无声地", "回声", "落在肩头", "脚步", "越过海", "呼吸", "照亮窗台", "心跳", "远远地", "笑声", "飘进梦里", "泪水", "顺着水", "旧梦", "沉入海底", "梦境", "低低地", "心事", "归于安静", "往事", "贴着地", "记忆", "消失不见", "秘密", "独自", "名字", "变成微光", "眼神", "绕过桥", "时间", "泛起涟漪", "岁月", "几乎", "季节", "漫过来", "黄昏", "拂过树", "黎明", "退去了", "清晨", "仿佛", "午后", "留下余温", "傍晚", "经过灯", "午夜", "印在水面", "长夜", "似乎", "微凉", "沉睡了", "余温", "靠近窗", "晴空", "隐入夜色", "夜空", "正巧", "潮水", "浮出水面", "溪水", "漫过街", "泉水", "染上微红", "霜花", "轻轻地", "星火", "透出微光", "火光", "流过石", "流光", "落回人间", "秋色", "慢慢地", "春色", "柔下来", "烟雨"];
+    const V_CI = ["在江边", "忘", "莫", "明月", "君", "清风", "落下来", "烟雨", "归寂静", "渔火", "亮起来", "残雪", "轻轻", "竹影", "吹过去", "疏星", "在檐下", "白云", "散开了", "江水", "缓缓", "溪流", "停驻了", "茶烟", "在灯下", "暮钟", "入梦了", "春风", "悄悄", "微雨", "行远了", "轻雾", "在云端", "晓光", "消融了", "斜阳", "静静", "晚照", "照进来", "红霞", "在梦中", "夜色", "响起来", "秋风", "微微", "枫叶", "飘过来", "寒梅", "在黄昏", "落花", "沉下去", "梨花", "渐渐", "白鹭", "暖起来", "归雁", "在破晓", "轻蝶", "微凉了", "流萤", "深深", "清露", "慢下来", "白霜", "自远山", "炊烟", "淡下去", "炉香", "淡淡", "红烛", "留下来", "银河", "自天涯", "新月", "醒过来", "朝霞", "默默", "红尘", "归来了", "灯影", "向江南", "碧波", "生微光", "山岚", "悠悠", "松风", "闪烁着", "细沙", "向沧海", "桐叶", "轻摇着", "桃花", "忽然", "孤舟", "流淌着", "渔歌", "一路上", "寒鸦", "浮动着", "残月", "终于", "远帆", "蔓延着", "琴音", "一整夜", "笛声", "走近了", "箫声", "犹自", "雨声", "渐远了", "风声", "此时节", "涛声", "低吟着", "蝉声", "长久", "莺啼", "轻歌着", "流年", "在窗前", "光阴", "等候着", "四季", "再次", "黄昏", "舒展着", "破晓", "过画桥", "清晨", "沉静了", "薄暮", "又一度", "三更", "明朗了", "长夜", "穿过云", "旧梦", "暗下来", "往事", "一点点", "相思", "柔和了", "芳名", "穿过烟", "眉眼", "清冽了", "笑语", "一遍遍", "清泪", "轻盈了", "暖风", "穿过林", "寒雨", "退去了", "大雪", "不觉间", "轻烟", "相逢了", "长虹", "沿溪水", "流星", "别离了", "月华", "安然", "星辉", "化作烟", "霜华", "沿江岸", "岚气", "熄灭了", "梅香", "温柔", "荷香", "点亮了", "桂香", "越青山", "酒香", "过此间", "墨香", "无声", "水汽", "落肩头", "云影", "渡寒江", "花影", "照小楼", "松影", "远远", "月影", "入梦来", "雁影", "随流水", "帆影", "沉江底", "波影", "低低", "晓雾", "入烟波", "暮云", "贴碧波", "秋水", "渺无踪", "春水", "独自", "江潮", "化微光", "松涛", "绕小桥", "竹韵", "起涟漪", "秋声", "恰似", "夜雨", "久回响", "春雨", "拂垂柳", "霜雪", "随水去", "飞花", "宛如", "柳絮", "留余香", "青烟", "映孤灯", "紫烟", "印江心", "微澜", "仿佛", "清辉", "漫过来", "素月", "倚栏杆", "孤灯", "入画来", "寒星", "正逢", "晓星", "出云端", "暮色", "漫青阶", "秋色", "染微红", "春色", "轻声", "晚风", "透清光", "江风", "流石上", "清波", "落人间", "余韵", "漫漫", "心事", "照无眠", "归舟"];
+    const V_SEA = ["在海边", "听", "在", "海风", "我", "潮汐", "拍上岸", "浪花", "静下来", "白浪", "亮起来", "潮声", "轻轻", "海水", "吹过去", "海雾", "在港口", "暗流", "散开了", "暖流", "慢慢", "泡沫", "停下来", "水雾", "在船头", "盐味", "睡着了", "白帆", "悄悄", "帆影", "漂远了", "海鸥", "在雨夜", "海鸟", "融化了", "鲸歌", "静静", "月色", "照进来", "星光", "在灯下", "蓝光", "响起来", "霓虹", "缓缓", "微光", "涌过来", "余光", "在雾里", "灯影", "沉下去", "灯火", "微微", "灯光", "变暖了", "信号", "在窗前", "电波", "变凉了", "频率", "渐渐", "脉冲", "慢下来", "汽笛", "从远海", "雾笛", "淡下去", "回音", "深深", "钟声", "留下来", "歌声", "从天边", "雨声", "醒过来", "风声", "淡淡", "浪声", "回来了", "水流", "向灯塔", "脚步", "发着光", "呼吸", "默默", "心跳", "闪烁着", "雨夜", "向深海", "雷雨", "摇晃着", "闪电", "忽然", "云层", "流动着", "晚霞", "一路上", "破晓", "漂浮着", "黎明", "终于", "黄昏", "起伏着", "日落", "一整夜", "午夜", "靠近了", "极夜", "依然", "长夜", "远离了", "夜色", "这一刻", "寒风", "低语着", "微风", "一直", "大风", "轻唱着", "细雨", "在岸边", "暴雨", "等待着", "倒影", "再次", "波光", "呼吸着", "涟漪", "穿过雾", "星河", "安静了", "双月", "又一次", "流星", "明亮了", "烟火", "穿过雨", "火花", "暗下来", "纸船", "一点点", "孤舟", "暖起来", "旧歌", "穿过桥", "旋律", "凉下来", "杂音", "一遍遍", "低语", "柔软了", "秘密", "穿过夜", "往事", "轻盈了", "梦境", "不知不觉", "记忆", "退潮了", "时间", "沿着岸", "季节", "涨潮了", "名字", "安静地", "背影", "化作雾", "影子", "沿着堤", "眼神", "熄灭了", "泪水", "温柔地", "热气", "点亮了", "茶香", "越过海", "咸风", "经过这里", "水汽", "无声地", "云影", "落在甲板", "月光", "越过岛", "晨光", "照亮海面", "天光", "远远地", "暮色", "飘进梦里", "晴空", "顺着潮", "海光", "沉入海底", "磷光", "低低地", "银光", "归于安静", "冷光", "贴着水", "暖光", "消失不见", "雾气", "独自", "霜气", "变成微光", "雨滴", "绕过礁", "雨丝", "泛起白浪", "浪涌", "几乎", "海潮", "回响着", "退潮", "拂过帆", "涨潮", "退去了", "风浪", "仿佛", "急雨", "留下盐味", "飞沫", "经过港", "星火", "印在水面", "火光", "似乎", "流光", "穿过长夜", "光斑", "靠近船", "水纹", "隐入海雾", "航迹", "正巧", "尾波", "浮出海面", "余温", "漫过沙", "心事", "染上暮色", "思念", "轻轻地", "远音", "透出蓝光", "长风", "流过石", "海雨", "靠了岸", "夜风", "稳稳地", "夜雾", "入港湾", "微澜"];
+    const V_STAR = ["在星空", "尘", "归", "星辰", "星", "银河", "落下来", "流星", "静下来", "极光", "亮起来", "星云", "轻轻", "恒星", "吹过去", "行星", "在云端", "彗星", "散开了", "光年", "慢慢", "微尘", "停下来", "引力", "在山巅", "星环", "睡着了", "白霜", "悄悄", "暗流", "飞远了", "潮汐", "在夜空", "余晖", "化开了", "长风", "静静", "夜空", "照进来", "星河", "在梦里", "孤星", "响起来", "双星", "缓缓", "新星", "飘过来", "日冕", "在黎明", "耀斑", "沉下去", "月光", "微微", "日光", "变暖了", "晨星", "在黄昏", "晚霞", "变凉了", "暮色", "渐渐", "黎明", "慢下来", "极昼", "从深空", "极夜", "淡下去", "午夜", "深深", "长夜", "留下来", "时间", "从天边", "光阴", "醒过来", "回声", "淡淡", "脉冲", "回来了", "风声", "向银河", "钟声", "发着光", "脚步", "默默", "呼吸", "闪烁着", "心跳", "向远方", "影子", "旋转着", "灯火", "忽然", "篝火", "流动着", "火光", "一路上", "萤火", "漂浮着", "露水", "终于", "雪花", "舒展着", "雨滴", "一整夜", "云海", "靠近了", "薄雾", "依然", "星火", "远离了", "微光", "这一刻", "星光", "低语着", "月色", "一直", "银光", "轻唱着", "冷光", "在轨上", "天光", "等待着", "流光", "再次", "霞光", "呼吸着", "晨光", "穿过云", "云影", "安静了", "水波", "又一次", "倒影", "明亮了", "火焰", "穿过林", "烛光", "暗下来", "春风", "一点点", "秋风", "暖起来", "冬雪", "穿过光", "夏夜", "凉下来", "晚风", "一遍遍", "山风", "柔和了", "寒风", "穿过夜", "暖风", "清澈了", "白云", "不知不觉", "彩虹", "退远了", "云朵", "沿着河", "飞鸟", "走近了", "白鹤", "安静地", "野花", "燃尽了", "沙粒", "沿着轨", "溪水", "熄灭了", "浪花", "温柔地", "冰霜", "点亮了", "寒雾", "越过山", "山岚", "经过这里", "松风", "无声地", "松涛", "落在山顶", "旧梦", "越过海", "记忆", "照亮旷野", "秘密", "远远地", "往事", "飘进梦里", "故事", "顺着风", "歌声", "沉入深空", "琴声", "低低地", "名字", "归于安静", "心事", "贴着雪", "思念", "消失不见", "尘埃", "独自", "光晕", "变成星尘", "星芒", "绕过星", "月晕", "泛起微光", "星雾", "几乎", "星流", "回响着", "星影", "拂过草", "天风", "退去了", "朔风", "仿佛", "清风", "留下轨迹", "夜风", "经过月", "晓风", "印在天幕", "暮云", "似乎", "流云", "划过夜空", "浮云", "靠近光", "寒露", "隐入星云", "霜雪", "正巧", "飞雪", "升上天空", "细雪", "漫过原", "细雨", "染上银光", "微雨", "轻轻地", "雷声", "透出微光", "电光", "流过沙", "余温", "落回大地", "晴光", "缓缓地", "秋色", "入星海", "夜色"];
 
     const SCROLLS = [
       { id: "night", mark: "夜", title: "日常夜色", unlockNear: 0, unlockSeeds: 0, attractor: ["我", "爱", "你"], tokens: V_NIGHT },
@@ -470,6 +527,8 @@
       randomSalt: 1,
       randomVocab: null,
       soundOn: false,
+      showNums: false,
+      lexiconTab: "trace",
       seq: [],
       baseSeq: [],
       reached: true,
@@ -532,50 +591,25 @@
       return seq.length - tailLen;
     }
 
-    // 32-bit avalanche mix matching translate.py
-    function avalanche(x, seed) {
-      const lo = x >>> 0;
-      const hi = Math.floor(x / 4294967296) >>> 0;
-      let h = (lo ^ Math.imul(hi, 0x85ebca6b) ^ Math.imul(seed >>> 0, 0x9e3779b1)) >>> 0;
-      h = Math.imul(h ^ (h >>> 16), 0x85ebca6b) >>> 0;
-      h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35) >>> 0;
-      return (h ^ (h >>> 16)) >>> 0;
+    // Transparent, seed-independent mapping:
+    // - 1..255: direct identity slot = x (every integer has its own permanent word)
+    // - x >= 256: (x + 40 * floor(x / 256)) % 256, preserving x % 8 and avoiding {1, 2, 4, 8}
+    function mapToSlot(x) {
+      if (x < 256) return x;
+      let slot = (x + 40 * Math.floor(x / 256)) % 256;
+      if (slot === 1 || slot === 2 || slot === 4 || slot === 8) {
+        slot = (slot + 8) % 256;
+      }
+      return slot;
     }
 
-    // Mod-8 grammar-preserving slot mapping with anti-consecutive-repeat and {1, 2, 4} locked
-    function mapToSlot(x, seed = 0, prevByRole = null) {
-      if (x === 1 || x === 2 || x === 4) return x;
-      const h = avalanche(x, seed);
-      if (x % 2 === 1) {
-        let idx = h % 127;
-        if (prevByRole) {
-          if (idx === prevByRole.odd) idx = (idx + 17) % 127;
-          prevByRole.odd = idx;
-        }
-        return 3 + idx * 2;
-      }
-      if (x % 4 === 2 || x === 8) {
-        let idx = h % 63;
-        if (prevByRole) {
-          if (idx === prevByRole.mod2) idx = (idx + 11) % 63;
-          prevByRole.mod2 = idx;
-        }
-        return 6 + idx * 4;
-      }
-      if (x % 8 === 4) {
-        let idx = h % 31;
-        if (prevByRole) {
-          if (idx === prevByRole.mod4) idx = (idx + 7) % 31;
-          prevByRole.mod4 = idx;
-        }
-        return 12 + idx * 8;
-      }
-      let idx = h % 32;
-      if (prevByRole) {
-        if (idx === prevByRole.mod0) idx = (idx + 5) % 32;
-        prevByRole.mod0 = idx;
-      }
-      return idx * 8;
+    function roleOfNumber(x) {
+      if (x === 4 || x === 2 || x === 1) return { label: "副歌", code: "4·2·1", odd: x % 2 === 1 };
+      if (x === 8) return { label: "归前收束", code: "8", odd: false };
+      if (x % 2 === 1) return { label: "主语 · 起句", code: "奇", odd: true };
+      if (x % 4 === 2) return { label: "动词 · 结句", code: "4k+2", odd: false };
+      if (x % 8 === 4) return { label: "副词 · 修饰", code: "8k+4", odd: false };
+      return { label: "路径 · 承接", code: "8k", odd: false };
     }
 
     // Grammar-preserving shuffle across all 4 dictionaries for the "乱" scroll
@@ -597,7 +631,7 @@
         const set = new Set();
         for (const base of [V_NIGHT, V_CI, V_SEA, V_STAR]) {
           for (let i = 0; i < 256; i++) {
-            if (i === 1 || i === 2 || i === 4) continue;
+            if (i === 1 || i === 2 || i === 4 || i === 8) continue;
             if (filterFn(i)) set.add(base[i]);
           }
         }
@@ -606,7 +640,7 @@
       const odd = pickPool((i) => i % 2 === 1, 127);
       const mod2 = pickPool((i) => i % 4 === 2, 63);
       const mod4 = pickPool((i) => i % 8 === 4, 31);
-      const mod0 = pickPool((i) => i % 8 === 0, 32);
+      const mod0 = pickPool((i) => i % 8 === 0, 31);
 
       const tokens = new Array(256).fill("");
       const refrains = [["梦", "归", "夜"], ["风", "吹", "来"], ["灯", "还", "亮"], ["水", "流", "远"], ["星", "落", "下"]];
@@ -614,10 +648,11 @@
       tokens[4] = ref[0];
       tokens[2] = ref[1];
       tokens[1] = ref[2];
+      tokens[8] = "静下来";
 
       let oi = 0, m2 = 0, m4 = 0, m0 = 0;
       for (let i = 0; i < 256; i++) {
-        if (i === 1 || i === 2 || i === 4) continue;
+        if (i === 1 || i === 2 || i === 4 || i === 8) continue;
         if (i % 2 === 1) tokens[i] = odd[oi++];
         else if (i % 4 === 2) tokens[i] = mod2[m2++];
         else if (i % 8 === 4) tokens[i] = mod4[m4++];
@@ -712,16 +747,15 @@
       } catch (_) {}
     }
 
-    // Build full consecutive clause lines (no subsampling, anti-repeat, soft spatial comma)
-    function buildPoemLines(seq, vocab, loops, reached, seed) {
+    // Build full consecutive clause lines using direct mapToSlot(x)
+    function buildPoemLines(seq, vocab, loops, reached) {
       const tailStart = findTailStart(seq, loops, reached);
-      const prevByRole = {};
       const bodyLines = [];
       let buf = [];
       let prevWasMod0 = false;
       for (let i = 0; i < tailStart; i++) {
         const x = seq[i];
-        const tid = mapToSlot(x, seed, prevByRole);
+        const tid = mapToSlot(x);
         const tok = vocab[tid] || "";
         const isMod0 = x % 8 === 0 && x !== 8;
         const prefixComma = buf.length > 0 && isMod0 && prevWasMod0;
@@ -741,7 +775,7 @@
           const line = [];
           for (let j = i; j < Math.min(i + 3, seq.length); j++) {
             const x = seq[j];
-            const tid = mapToSlot(x, seed);
+            const tid = mapToSlot(x);
             line.push({ idx: j, x, tid, tok: vocab[tid] || "", prefixComma: false });
           }
           if (line.length) refrainLines.push(line);
@@ -806,7 +840,7 @@
           const idx = state.seq.indexOf(n);
           state.hoverStep = idx;
           highlightWord(idx);
-          const tok = getVocab()[mapToSlot(n, state.seed)];
+          const tok = getVocab()[mapToSlot(n)];
           showCanvasWhisper(`${n} → ${nextCollatz(n)}  ${tok}`);
         });
         btn.addEventListener("mouseleave", () => {
@@ -857,7 +891,8 @@
         btn.className = "text-xs mono text-[var(--muted-foreground)]/80 hover:text-[var(--foreground)] transition-colors cursor-pointer" + (n === newlyLit ? " star-wake" : "");
         btn.addEventListener("mouseenter", () => {
           state.hoverNum = n;
-          showCanvasWhisper(`${n} → ${nextCollatz(n)}`);
+          const tok = getVocab()[mapToSlot(n)];
+          showCanvasWhisper(`${n} → ${nextCollatz(n)}  ${tok}`);
         });
         btn.addEventListener("mouseleave", () => {
           state.hoverNum = null;
@@ -903,6 +938,9 @@
       saveProgress();
       renderSeals();
       renderPoem(state.revealedIdx);
+      if (!document.getElementById("lexicon-modal").classList.contains("hidden")) {
+        renderLexiconModal();
+      }
       spawnRippleAtRoot();
     }
 
@@ -956,7 +994,7 @@
       }
     }
 
-    // Quiet Poem Paper (identical ink & weight for every line)
+    // Quiet Poem Paper (identical ink & weight for every line; optional inline Collatz numeral chips)
     function renderPoem(maxSeqIdx = state.seq.length - 1, enteringIdx = -1) {
       const container = document.getElementById("poem-body");
       const vocab = getVocab();
@@ -964,8 +1002,7 @@
         state.seq,
         vocab,
         state.loops,
-        state.reached,
-        state.seed
+        state.reached
       );
       container.innerHTML = "";
 
@@ -976,13 +1013,13 @@
         let anyInGroup = false;
         for (const line of lines) {
           const p = document.createElement("p");
-          p.className = "my-0.5";
+          p.className = state.showNums ? "my-1.5 flex flex-wrap items-baseline gap-x-1.5 gap-y-1" : "my-0.5";
           let any = false;
           for (const it of line) {
             if (it.idx > maxSeqIdx) continue;
             any = true;
             anyInGroup = true;
-            if (it.prefixComma) {
+            if (it.prefixComma && !state.showNums) {
               const comma = document.createElement("span");
               comma.className = "text-[var(--muted-foreground)]/75";
               comma.textContent = "，";
@@ -991,14 +1028,28 @@
             const span = document.createElement("span");
             span.className =
               "word" +
+              (state.showNums ? " inline-flex items-baseline gap-1 px-1 py-0.5" : "") +
               (it.idx === state.hoverStep ? " active" : "") +
               (it.idx === enteringIdx ? " word-enter" : "");
-            span.textContent = it.tok;
             span.dataset.step = String(it.idx);
+            if (state.showNums) {
+              const numTag = document.createElement("span");
+              numTag.className =
+                "text-xs mono tracking-normal " +
+                (it.x % 2 === 1 ? "text-[var(--chart-1)]" : "text-[var(--chart-2)]");
+              numTag.textContent = String(it.x);
+              span.appendChild(numTag);
+              const txt = document.createElement("span");
+              txt.textContent = it.tok;
+              span.appendChild(txt);
+            } else {
+              span.textContent = it.tok;
+            }
             span.addEventListener("mouseenter", () => {
               state.hoverStep = it.idx;
               state.hoverNum = it.x;
-              showPoemWhisper(`${it.x} → ${nextCollatz(it.x)}`);
+              const slotHint = it.x >= 256 ? ` · 槽#${it.tid}` : "";
+              showPoemWhisper(`${it.x} → ${nextCollatz(it.x)}${slotHint}`);
               highlightWord(it.idx);
             });
             span.addEventListener("mouseleave", () => {
@@ -1040,6 +1091,147 @@
       }
     }
 
+    // Serene Lexicon & Step-Mapping Modal
+    function openLexiconModal(tab = null) {
+      if (tab) state.lexiconTab = tab;
+      document.getElementById("help-popover").classList.add("hidden");
+      hideSealHint(true);
+      document.getElementById("lexicon-modal").classList.remove("hidden");
+      renderLexiconModal();
+    }
+
+    function closeLexiconModal() {
+      document.getElementById("lexicon-modal").classList.add("hidden");
+    }
+
+    function renderLexiconModal() {
+      const sc = getScroll(state.scrollId);
+      const vocab = getVocab();
+      document.getElementById("lexicon-title").textContent = `词表对照 · ${sc.mark}（${sc.title}）`;
+
+      const tTrace = document.getElementById("tab-lex-trace");
+      const tDict = document.getElementById("tab-lex-dict");
+      const onCls = "px-3 py-1 rounded-full bg-[var(--foreground)] text-[var(--background)] transition-colors cursor-pointer";
+      const offCls = "px-3 py-1 rounded-full text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors cursor-pointer";
+      tTrace.className = state.lexiconTab === "trace" ? onCls : offCls;
+      tDict.className = state.lexiconTab === "dict" ? onCls : offCls;
+
+      const body = document.getElementById("lexicon-content");
+      body.innerHTML = "";
+
+      if (state.lexiconTab === "trace") {
+        // Deduplicate trailing extra 4-2-1 repeats so the step table stays crisp
+        const rows = state.baseSeq.length ? state.baseSeq : state.seq;
+        const table = document.createElement("div");
+        table.className = "space-y-1";
+
+        const header = document.createElement("div");
+        header.className = "grid grid-cols-12 gap-2 px-2.5 py-1.5 text-xs text-[var(--muted-foreground)] border-b border-[var(--border)]/60";
+        header.innerHTML = `
+          <span class="col-span-3">数字</span>
+          <span class="col-span-3">角谷步进</span>
+          <span class="col-span-3">词槽 / 词性</span>
+          <span class="col-span-3 text-right">译词</span>
+        `;
+        table.appendChild(header);
+
+        rows.forEach((x, idx) => {
+          const slot = mapToSlot(x);
+          const tok = vocab[slot] || "";
+          const role = roleOfNumber(x);
+          const isOdd = x % 2 === 1;
+          const op = x === 1 ? "→ 4" : isOdd ? `×3+1 → ${3 * x + 1}` : `÷2 → ${x / 2}`;
+          const slotNote = x < 256 ? `直取 #${slot}` : `折回 #${slot}`;
+          const row = document.createElement("button");
+          row.type = "button";
+          row.className = "w-full grid grid-cols-12 gap-2 items-center px-2.5 py-2 rounded-md text-left text-xs hover:bg-[var(--accent)] transition-colors cursor-pointer";
+          row.innerHTML = `
+            <span class="col-span-3 mono font-medium ${isOdd ? "text-[var(--chart-1)]" : "text-[var(--chart-2)]"}">${idx + 1}. ${x}</span>
+            <span class="col-span-3 mono text-[var(--muted-foreground)] truncate">${op}</span>
+            <span class="col-span-3 text-[var(--muted-foreground)] truncate"><span class="mono">${slotNote}</span> · ${role.code}</span>
+            <span class="col-span-3 text-right serif text-sm text-[var(--foreground)]">${tok}</span>
+          `;
+          row.addEventListener("click", () => {
+            closeLexiconModal();
+            castSeed(x);
+          });
+          table.appendChild(row);
+        });
+        body.appendChild(table);
+        return;
+      }
+
+      // Tab 2: Full 256-slot dictionary grouped by Collatz mod-8 grammar
+      const groups = [
+        {
+          title: "归宿与归前收束（4 · 2 · 1 与 8）",
+          desc: "8 除以 2 必入 4→2→1，因此 8 作为归前收束，4·2·1 锁死为本卷副歌。",
+          indices: [8, 4, 2, 1],
+        },
+        {
+          title: "奇数 2k+1 · 主语 / 起句（127 词）",
+          desc: "奇数下一步 ×3+1 必得偶数，所以每个奇数自然开启新的一行。",
+          indices: Array.from({ length: 256 }, (_, i) => i).filter((i) => i % 2 === 1 && i !== 1),
+        },
+        {
+          title: "8k · 路径 / 承接（31 词）",
+          desc: "连续 ÷2 滑行时经过 8k，连成流动的时空与方向短语。",
+          indices: Array.from({ length: 256 }, (_, i) => i).filter((i) => i % 8 === 0 && i !== 8),
+        },
+        {
+          title: "8k+4 · 副词 / 修饰（31 词）",
+          desc: "8k+4 除以 2 必得 4k+2，因此副词永远紧接在动词之前，数学上永不连续重复。",
+          indices: Array.from({ length: 256 }, (_, i) => i).filter((i) => i % 8 === 4 && i !== 4),
+        },
+        {
+          title: "4k+2 · 动词 / 结句（63 词）",
+          desc: "4k+2 除以 2 必回奇数，因此每个 4k+2 恰好收束本行，下一步起新行。",
+          indices: Array.from({ length: 256 }, (_, i) => i).filter((i) => i % 4 === 2 && i !== 2),
+        },
+      ];
+
+      const container = document.createElement("div");
+      container.className = "space-y-6";
+      for (const g of groups) {
+        const sec = document.createElement("section");
+        sec.className = "space-y-2.5";
+        const head = document.createElement("div");
+        head.className = "space-y-0.5";
+        head.innerHTML = `
+          <h3 class="serif text-sm text-[var(--foreground)]">${g.title}</h3>
+          <p class="text-xs text-[var(--muted-foreground)]">${g.desc}</p>
+        `;
+        sec.appendChild(head);
+
+        const grid = document.createElement("div");
+        grid.className = "flex flex-wrap gap-1.5";
+        for (const i of g.indices) {
+          const lit = state.discovered.has(i);
+          const chip = document.createElement("button");
+          chip.type = "button";
+          chip.className =
+            "inline-flex items-baseline gap-1.5 px-2.5 py-1 rounded-md text-xs border transition-colors cursor-pointer " +
+            (lit
+              ? "bg-[var(--background)] border-[var(--border)] text-[var(--foreground)] hover:border-[var(--primary)]"
+              : "bg-transparent border-[var(--border)]/45 text-[var(--muted-foreground)]/75 hover:text-[var(--foreground)] hover:border-[var(--border)]");
+          chip.innerHTML = `<span class="mono ${i % 2 === 1 ? "text-[var(--chart-1)]" : "text-[var(--chart-2)]"}">${i}</span><span class="serif">${vocab[i]}</span>`;
+          if (i >= 1) {
+            chip.addEventListener("click", () => {
+              closeLexiconModal();
+              castSeed(i);
+            });
+          } else {
+            chip.disabled = true;
+            chip.classList.add("cursor-default");
+          }
+          grid.appendChild(chip);
+        }
+        sec.appendChild(grid);
+        container.appendChild(sec);
+      }
+      body.appendChild(container);
+    }
+
     function highlightWord(stepIdx) {
       document.querySelectorAll("#poem-body .word").forEach((el) => {
         el.classList.toggle("active", Number(el.dataset.step) === stepIdx);
@@ -1052,8 +1244,7 @@
         state.seq,
         vocab,
         state.loops,
-        state.reached,
-        state.seed
+        state.reached
       );
       const b = bodyLines
         .map((l) => l.map((it) => (it.prefixComma ? "，" : "") + it.tok).join(""))
@@ -1811,6 +2002,42 @@
       };
       document.getElementById("btn-view-tree").addEventListener("click", () => setView("tree"));
       document.getElementById("btn-view-wave").addEventListener("click", () => setView("wave"));
+
+      // Lexicon modal & inline show-numbers toggle
+      document.getElementById("btn-lexicon").addEventListener("click", (e) => {
+        e.stopPropagation();
+        openLexiconModal("trace");
+      });
+      document.getElementById("btn-lexicon-close").addEventListener("click", closeLexiconModal);
+      document.getElementById("lexicon-modal").addEventListener("click", (e) => {
+        if (e.target.id === "lexicon-modal") closeLexiconModal();
+      });
+      document.getElementById("tab-lex-trace").addEventListener("click", () => {
+        state.lexiconTab = "trace";
+        renderLexiconModal();
+      });
+      document.getElementById("tab-lex-dict").addEventListener("click", () => {
+        state.lexiconTab = "dict";
+        renderLexiconModal();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          closeLexiconModal();
+          closeHelp();
+          hideSealHint(true);
+        }
+      });
+
+      const showNumsBtn = document.getElementById("btn-show-nums");
+      showNumsBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        state.showNums = !state.showNums;
+        showNumsBtn.setAttribute("aria-pressed", String(state.showNums));
+        showNumsBtn.className = state.showNums
+          ? "h-7 px-2 inline-flex items-center justify-center rounded-md text-xs serif bg-[var(--foreground)] text-[var(--background)] transition-colors cursor-pointer"
+          : "h-7 px-2 inline-flex items-center justify-center rounded-md text-xs serif text-[var(--muted-foreground)]/75 hover:text-[var(--foreground)] hover:bg-[var(--accent)] transition-colors cursor-pointer";
+        renderPoem(state.revealedIdx);
+      });
 
       document.getElementById("btn-copy").addEventListener("click", (e) => {
         e.stopPropagation();

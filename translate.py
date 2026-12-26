@@ -1,13 +1,17 @@
 #!/usr/bin/env python3
 """Collatz-to-Poetry Token Translator.
 
-Treats the full consecutive Collatz Conjecture trajectory as a token_id sequence
-and decodes it through a mod-8 grammatical poetic vocabulary:
-  - odd (x % 2 == 1)      -> concrete subject / imagery (starts each clause)
-  - x % 8 == 0            -> spatial / directional phrase
-  - x % 8 == 4            -> gentle adverb (guaranteed never twice in a row)
-  - x % 4 == 2 (or x == 8)-> closing verb / predicate (ends each clause)
-  - 4 -> 2 -> 1           -> inescapable attractor refrain (if reached within max_steps)
+Treats the full consecutive Collatz Conjecture trajectory as a direct token_id
+sequence with a transparent, seed-independent mapping:
+  - 1..255  -> direct lookup vocab[x] (every number has its own permanent word)
+  - x >= 256 -> (x + 40 * (x // 256)) % 256, preserving x % 8 (avoiding 1, 2, 4, 8)
+
+Because Collatz transitions obey strict mod-8 arithmetic:
+  - odd (2k+1)      -> subject / imagery (opens a line)
+  - 8k (except 8)   -> spatial / path phrase (chained ÷2 glides)
+  - 8k+4 (except 4) -> gentle adverb (always followed by 4k+2, never repeats twice)
+  - 4k+2 (except 2) -> closing verb (always followed by an odd number = new line)
+  - 8 -> 4 -> 2 -> 1 -> gentle closing + inescapable attractor refrain (if reached)
 """
 
 from __future__ import annotations
@@ -33,7 +37,7 @@ POLISH_PROMPT_TEMPLATE = """\
 """
 
 
-def collatz_chapter(n: int, loops: int = 2, max_steps: int = 36) -> tuple[list[int], bool]:
+def collatz_chapter(n: int, loops: int = 2, max_steps: int = 28) -> tuple[list[int], bool]:
     """Return full consecutive Collatz trajectory up to max_steps (ending cleanly on a clause boundary).
 
     If max_steps <= 0, runs all the way to 1.
@@ -50,7 +54,6 @@ def collatz_chapter(n: int, loops: int = 2, max_steps: int = 36) -> tuple[list[i
         x = x // 2 if x % 2 == 0 else 3 * x + 1
         seq.append(x)
         if max_steps > 0 and len(seq) - 1 >= max_steps:
-            # Finish the current clause cleanly at x % 4 == 2 (or stop if too long)
             if x % 4 == 2 or len(seq) - 1 >= max_steps + 10:
                 break
 
@@ -103,65 +106,28 @@ def _find_tail_start(seq: list[int], loops: int, reached: bool) -> int:
     return len(seq) - tail_len
 
 
-def _imul32(a: int, b: int) -> int:
-    return ((a & 0xFFFFFFFF) * (b & 0xFFFFFFFF)) & 0xFFFFFFFF
-
-
-def _avalanche(x: int, seed: int) -> int:
-    lo = x & 0xFFFFFFFF
-    hi = (x >> 32) & 0xFFFFFFFF
-    h = (lo ^ _imul32(hi, 0x85EBCA6B) ^ _imul32(seed & 0xFFFFFFFF, 0x9E3779B1)) & 0xFFFFFFFF
-    h = _imul32(h ^ (h >> 16), 0x85EBCA6B)
-    h = _imul32(h ^ (h >> 13), 0xC2B2AE35)
-    return (h ^ (h >> 16)) & 0xFFFFFFFF
-
-
-def map_to_slot(x: int, seed: int = 0, vocab_size: int = 256, prev_by_role: dict[str, int] | None = None) -> int:
-    """Mod-8 grammar-preserving avalanche mix with {1, 2, 4} locked to the attractor."""
-    if x in (1, 2, 4):
-        return x
-    h = _avalanche(x, seed)
+def map_to_slot(x: int, vocab_size: int = 256) -> int:
+    """Transparent, seed-independent mapping preserving x % 8:
+    - 1..255: direct identity slot = x
+    - x >= 256: fold high pages by +40 per 256 while preserving x % 8 and avoiding {1, 2, 4, 8}.
+    """
     if vocab_size == 256:
-        if x % 2 == 1:
-            idx = h % 127
-            if prev_by_role is not None:
-                if idx == prev_by_role.get("odd"):
-                    idx = (idx + 17) % 127
-                prev_by_role["odd"] = idx
-            return 3 + idx * 2
-        if x % 4 == 2 or x == 8:
-            idx = h % 63
-            if prev_by_role is not None:
-                if idx == prev_by_role.get("mod2"):
-                    idx = (idx + 11) % 63
-                prev_by_role["mod2"] = idx
-            return 6 + idx * 4
-        if x % 8 == 4:
-            idx = h % 31
-            if prev_by_role is not None:
-                if idx == prev_by_role.get("mod4"):
-                    idx = (idx + 7) % 31
-                prev_by_role["mod4"] = idx
-            return 12 + idx * 8
-        idx = h % 32
-        if prev_by_role is not None:
-            if idx == prev_by_role.get("mod0"):
-                idx = (idx + 5) % 32
-            prev_by_role["mod0"] = idx
-        return idx * 8
+        if x < 256:
+            return x
+        slot = (x + 40 * (x // 256)) % 256
+        if slot in (1, 2, 4, 8):
+            slot = (slot + 8) % 256
+        return slot
 
-    # Fallback for custom non-256 vocab sizes: preserve parity
-    half = max(1, vocab_size >> 1)
-    slot = ((h % half) << 1) | (x & 1)
-    if slot in (1, 2, 4) and vocab_size > 8:
-        slot = (slot + 6) % vocab_size
+    slot = x % vocab_size
+    if x > 4 and slot in (1, 2, 4) and vocab_size > 8:
+        slot = (slot + 8) % vocab_size
     return slot
 
 
 def decode_custom(
     seq: list[int],
     vocab: list[str],
-    seed: int = 27,
     loops: int = 2,
     reached: bool = True,
     line_break: str = "clause",
@@ -169,8 +135,7 @@ def decode_custom(
 ) -> tuple[list[int], str]:
     """Decode the full consecutive sequence without subsampling, breaking naturally on clauses."""
     size = len(vocab)
-    prev_by_role: dict[str, int] = {}
-    token_ids = [map_to_slot(x, seed=seed, vocab_size=size, prev_by_role=prev_by_role) for x in seq]
+    token_ids = [map_to_slot(x, vocab_size=size) for x in seq]
     pieces = [vocab[tid] for tid in token_ids]
 
     if line_break == "none":
@@ -253,8 +218,12 @@ def format_report(
     peak = max(seq)
     even_count = sum(1 for x in seq if x % 2 == 0)
     odd_count = len(seq) - even_count
-    map_label = "全数列 · 模8语法散列" if mode == "custom" else f"x % {vocab_size}"
-    status = f"到达 1 共 {body_steps} 步（含 {loops} 轮 4-2-1 副歌）" if reached else f"本章共 {body_steps} 步（未入 4-2-1 循环，止于 {seq[-1]}）"
+    map_label = "1-255 直取 / 大数保模8折回" if mode == "custom" else f"x % {vocab_size}"
+    status = (
+        f"到达 1 共 {body_steps} 步（含 {loops} 轮 4-2-1 副歌）"
+        if reached
+        else f"本章共 {body_steps} 步（未入 4-2-1 循环，止于 {seq[-1]}）"
+    )
 
     out = [
         f"=== Collatz-to-Poetry | seed={seed} | mode={mode} ===",
@@ -276,7 +245,7 @@ def format_report(
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Translate full Collatz Conjecture trajectories into coherent poetry via mod-8 grammar decoding."
+        description="Translate full Collatz Conjecture trajectories into coherent poetry via direct mod-8 decoding."
     )
     parser.add_argument("--seed", type=int, default=27, help="Starting positive integer n (default: 27)")
     parser.add_argument(
@@ -338,7 +307,6 @@ def main(argv: list[str] | None = None) -> None:
         token_ids, poem = decode_custom(
             seq,
             vocab,
-            seed=args.seed,
             loops=args.loops,
             reached=reached,
             line_break=args.line_break,
