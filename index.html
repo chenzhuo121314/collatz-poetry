@@ -956,7 +956,7 @@
         const btn = document.createElement("button");
         btn.type = "button";
         btn.textContent = sc.mark;
-        btn.title = sc.id === "random" ? `${sc.title}（再次点击重洗）` : `${sc.title}（${sc.attractor.join("")}）`;
+        btn.title = sc.id === "random" ? `${sc.title}（再次点击重洗）` : sc.title;
         btn.className =
           "w-7 h-7 inline-flex items-center justify-center rounded-full text-xs serif transition-all cursor-pointer " +
           (active
@@ -1161,30 +1161,36 @@
         return;
       }
 
-      // Tab 2: Full 256-slot dictionary grouped by Collatz mod-8 grammar
+      // Tab 2: 256-slot fog-of-war dictionary grouped by Collatz mod-8 grammar
+      const discoveredSlots = new Set();
+      for (const x of state.discovered) discoveredSlots.add(mapToSlot(x));
+      const foundRoot = discoveredSlots.has(1);
+
       const groups = [
         {
-          title: "归宿与归前收束（4 · 2 · 1 与 8）",
-          desc: "8 除以 2 必入 4→2→1，因此 8 作为归前收束，4·2·1 锁死为本卷副歌。",
+          title: foundRoot ? "归宿与归前收束（8 · 4 · 2 · 1）" : "深处词槽（1 · 2 · 4 · 8）",
+          desc: foundRoot
+            ? "8 除以 2 必入 4→2→1，因此 8 作为归前收束，4·2·1 锁死为本卷副歌。"
+            : "尚未抵达的深处词槽，走近时自然显影。",
           indices: [8, 4, 2, 1],
         },
         {
-          title: "奇数 2k+1 · 主语 / 起句（127 词）",
+          title: "奇数 2k+1 · 主语 / 起句",
           desc: "奇数下一步 ×3+1 必得偶数，所以每个奇数自然开启新的一行。",
           indices: Array.from({ length: 256 }, (_, i) => i).filter((i) => i % 2 === 1 && i !== 1),
         },
         {
-          title: "8k · 路径 / 承接（31 词）",
+          title: "8k · 路径 / 承接",
           desc: "连续 ÷2 滑行时经过 8k，连成流动的时空与方向短语。",
           indices: Array.from({ length: 256 }, (_, i) => i).filter((i) => i % 8 === 0 && i !== 8),
         },
         {
-          title: "8k+4 · 副词 / 修饰（31 词）",
+          title: "8k+4 · 副词 / 修饰",
           desc: "8k+4 除以 2 必得 4k+2，因此副词永远紧接在动词之前，数学上永不连续重复。",
           indices: Array.from({ length: 256 }, (_, i) => i).filter((i) => i % 8 === 4 && i !== 4),
         },
         {
-          title: "4k+2 · 动词 / 结句（63 词）",
+          title: "4k+2 · 动词 / 结句",
           desc: "4k+2 除以 2 必回奇数，因此每个 4k+2 恰好收束本行，下一步起新行。",
           indices: Array.from({ length: 256 }, (_, i) => i).filter((i) => i % 4 === 2 && i !== 2),
         },
@@ -1192,13 +1198,26 @@
 
       const container = document.createElement("div");
       container.className = "space-y-6";
+
+      const summary = document.createElement("div");
+      summary.className = "flex items-center justify-between text-xs text-[var(--muted-foreground)]";
+      summary.innerHTML = `
+        <span>已探明 <span class="mono text-[var(--foreground)]">${discoveredSlots.size} / 256</span> 词</span>
+        <span class="text-[var(--muted-foreground)]/75">未走过的词槽隐于雾中</span>
+      `;
+      container.appendChild(summary);
+
       for (const g of groups) {
+        const litCount = g.indices.filter((i) => discoveredSlots.has(i)).length;
         const sec = document.createElement("section");
         sec.className = "space-y-2.5";
         const head = document.createElement("div");
         head.className = "space-y-0.5";
         head.innerHTML = `
-          <h3 class="serif text-sm text-[var(--foreground)]">${g.title}</h3>
+          <div class="flex items-baseline justify-between gap-2">
+            <h3 class="serif text-sm text-[var(--foreground)]">${g.title}</h3>
+            <span class="mono text-xs text-[var(--muted-foreground)]/80">${litCount} / ${g.indices.length}</span>
+          </div>
           <p class="text-xs text-[var(--muted-foreground)]">${g.desc}</p>
         `;
         sec.appendChild(head);
@@ -1206,25 +1225,31 @@
         const grid = document.createElement("div");
         grid.className = "flex flex-wrap gap-1.5";
         for (const i of g.indices) {
-          const lit = state.discovered.has(i);
-          const chip = document.createElement("button");
-          chip.type = "button";
-          chip.className =
-            "inline-flex items-baseline gap-1.5 px-2.5 py-1 rounded-md text-xs border transition-colors cursor-pointer " +
-            (lit
-              ? "bg-[var(--background)] border-[var(--border)] text-[var(--foreground)] hover:border-[var(--primary)]"
-              : "bg-transparent border-[var(--border)]/45 text-[var(--muted-foreground)]/75 hover:text-[var(--foreground)] hover:border-[var(--border)]");
-          chip.innerHTML = `<span class="mono ${i % 2 === 1 ? "text-[var(--chart-1)]" : "text-[var(--chart-2)]"}">${i}</span><span class="serif">${vocab[i]}</span>`;
-          if (i >= 1) {
-            chip.addEventListener("click", () => {
-              closeLexiconModal();
-              castSeed(i);
-            });
+          const lit = discoveredSlots.has(i);
+          if (lit) {
+            const chip = document.createElement("button");
+            chip.type = "button";
+            chip.className =
+              "inline-flex items-baseline gap-1.5 px-2.5 py-1 rounded-md text-xs border bg-[var(--background)] border-[var(--border)] text-[var(--foreground)] hover:border-[var(--primary)] transition-colors cursor-pointer";
+            chip.innerHTML = `<span class="mono ${i % 2 === 1 ? "text-[var(--chart-1)]" : "text-[var(--chart-2)]"}">${i}</span><span class="serif">${vocab[i]}</span>`;
+            if (i >= 1) {
+              chip.addEventListener("click", () => {
+                closeLexiconModal();
+                castSeed(i);
+              });
+            } else {
+              chip.disabled = true;
+              chip.classList.remove("hover:border-[var(--primary)]", "cursor-pointer");
+              chip.classList.add("cursor-default");
+            }
+            grid.appendChild(chip);
           } else {
-            chip.disabled = true;
-            chip.classList.add("cursor-default");
+            const hiddenChip = document.createElement("span");
+            hiddenChip.className =
+              "inline-flex items-baseline gap-1 px-2 py-1 rounded-md text-xs border border-[var(--border)]/35 text-[var(--muted-foreground)]/45 select-none";
+            hiddenChip.innerHTML = `<span class="mono">${i}</span><span aria-hidden="true">·</span>`;
+            grid.appendChild(hiddenChip);
           }
-          grid.appendChild(chip);
         }
         sec.appendChild(grid);
         container.appendChild(sec);
