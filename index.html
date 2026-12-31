@@ -291,7 +291,7 @@
         <!-- Next-Seal Unlock Hint Popover -->
         <div
           id="seal-hint"
-          class="hidden absolute right-0 top-11 z-30 w-64 rounded-lg bg-[var(--card)] border border-[var(--border)] shadow-md p-3.5 text-xs leading-relaxed text-[var(--foreground)] space-y-1"
+          class="hidden absolute right-0 top-11 z-30 w-52 rounded-lg bg-[var(--card)] border border-[var(--border)] shadow-md p-3 text-xs leading-relaxed text-[var(--foreground)] space-y-1"
         ></div>
 
         <!-- Calm Minimalist Rule Card (? Popover) -->
@@ -906,12 +906,15 @@
     // Scroll Seals: always show unlocked seals + ONE subtle dashed ghost seal for the next unlock
     function showSealHint(sc) {
       const el = document.getElementById("seal-hint");
+      const needNear = Math.max(0, sc.unlockNear - state.mainNear.size);
+      const needSeeds = Math.max(0, sc.unlockSeeds - state.mainSeeds.size);
+      const parts = [];
+      if (needNear > 0) parts.push(`<span class="mono text-[var(--foreground)]">${needNear}</span> 个数`);
+      if (needSeeds > 0) parts.push(`<span class="mono text-[var(--foreground)]">${needSeeds}</span> 首诗`);
+      const remain = parts.length ? `在主卷「夜」还差 ${parts.join("、")}` : "即将解锁";
       el.innerHTML = `
-        <div class="flex items-center justify-between">
-          <span class="serif text-sm text-[var(--foreground)]">下一词卷 · ${sc.mark}（${sc.title}）</span>
-        </div>
-        <p class="text-[var(--muted-foreground)]">在主卷「夜」点亮 <span class="mono text-[var(--foreground)]">${sc.unlockNear}</span> 个 1–256 的数并起诗 <span class="mono text-[var(--foreground)]">${sc.unlockSeeds}</span> 篇解锁。</p>
-        <p class="mono text-[var(--muted-foreground)] pt-0.5">当前：${state.mainNear.size} / ${sc.unlockNear} · ${state.mainSeeds.size} / ${sc.unlockSeeds}</p>
+        <div class="serif text-sm text-[var(--foreground)]">${sc.mark} · 尚未解锁</div>
+        <p class="text-[var(--muted-foreground)]">${remain}</p>
       `;
       el.classList.remove("hidden");
     }
